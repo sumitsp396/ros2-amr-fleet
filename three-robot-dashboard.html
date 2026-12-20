@@ -1,0 +1,2743 @@
+<!DOCTYPE html>
+<html lang="en" style="font-size: 80%;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMR Fleet Command Center (3-Bot Fleet)</title>
+    
+    <!-- React & Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- ROSLib & EventEmitter -->
+    <script src="https://cdn.jsdelivr.net/npm/eventemitter2@6.4.9/lib/eventemitter2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/roslib@1/build/roslib.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#3b82f6',
+                            purple: '#8b5cf6',
+                            cyan: '#06b6d4',
+                            amber: '#f59e0b',
+                            emerald: '#10b981',
+                            rose: '#f43f5e',
+                            dark: '#030712',
+                            panel: '#0f172a',
+                            light: '#f8fafc',
+                            lightPanel: '#ffffff'
+                        },
+                        amr1: {
+                            DEFAULT: '#06b6d4',
+                            glow: 'rgba(6, 182, 212, 0.4)',
+                            bg: 'rgba(6, 182, 212, 0.12)'
+                        },
+                        amr2: {
+                            DEFAULT: '#8b5cf6',
+                            glow: 'rgba(139, 92, 246, 0.4)',
+                            bg: 'rgba(139, 92, 246, 0.12)'
+                        },
+                        amr3: {
+                            DEFAULT: '#f59e0b',
+                            glow: 'rgba(245, 158, 11, 0.4)',
+                            bg: 'rgba(245, 158, 11, 0.12)'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        display: ['Outfit', 'system-ui', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 8s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            transition: background-color 0.5s ease;
+        }
+        
+        /* Premium Backgrounds */
+        .bg-mesh-dark {
+            background-color: #030712;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.12) 0px, transparent 45%),
+                radial-gradient(at 50% 0%, rgba(139, 92, 246, 0.12) 0px, transparent 45%),
+                radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.10) 0px, transparent 45%);
+        }
+
+        .bg-mesh-light {
+            background-color: #f8fafc;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.08) 0px, transparent 45%),
+                radial-gradient(at 50% 0%, rgba(139, 92, 246, 0.08) 0px, transparent 45%),
+                radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.06) 0px, transparent 45%);
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 1.25rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dark .glass-panel {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.75) 0%, rgba(15, 23, 42, 0.45) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.75) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        }
+        
+        .dark .glass-panel:hover {
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        /* Typography */
+        h1, h2, h3, .font-display { font-family: 'Outfit', sans-serif; }
+        
+        /* Interactive Buttons */
+        .btn-control {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-control::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 100%);
+            border-radius: inherit;
+            pointer-events: none;
+        }
+        .btn-control:active { transform: scale(0.96); }
+        
+        .dark .btn-control {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.05), 0 2px 4px rgba(0,0,0,0.25);
+        }
+        .dark .btn-control:hover {
+            background: rgba(51, 65, 85, 0.7);
+            border-color: rgba(6, 182, 212, 0.4);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.2);
+        }
+        .dark .btn-control.active-press {
+            background: rgba(6, 182, 212, 0.25);
+            border-color: rgba(6, 182, 212, 0.6);
+            color: #38bdf8;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.4), 0 0 20px rgba(6, 182, 212, 0.3);
+        }
+        .btn-control:disabled {
+            opacity: 0.35;
+            cursor: not-allowed !important;
+            transform: scale(1);
+        }
+
+        /* Grid Backgrounds */
+        .grid-bg-dark {
+            background-image: 
+                linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .grid-bg-light {
+            background-image: 
+                linear-gradient(to right, rgba(0,0,0,0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0,0,0,0.035) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(150, 150, 150, 0.25); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(150, 150, 150, 0.45); }
+    </style>
+</head>
+<body class="bg-mesh-light dark:bg-mesh-dark text-slate-800 dark:text-slate-200 min-h-screen flex flex-col antialiased selection:bg-cyan-500 selection:text-white">
+    <div id="root" class="w-full min-h-screen flex flex-col"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+        // --- Audio & Haptics Feedback ---
+        let audioCtx = null;
+        const getAudioContext = () => {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        };
+
+        const playTone = (type, freq, duration, vol) => {
+            try {
+                const ctx = getAudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(vol, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {
+                // Audio not allowed yet
+            }
+        };
+
+        const playConnectSound = () => {
+            playTone('sine', 659, 0.1, 0.12);
+            setTimeout(() => playTone('sine', 880, 0.15, 0.12), 100);
+            setTimeout(() => playTone('sine', 1320, 0.25, 0.15), 220);
+        };
+
+        const playErrorSound = () => {
+            playTone('sawtooth', 220, 0.35, 0.25);
+            setTimeout(() => playTone('sawtooth', 140, 0.4, 0.25), 250);
+        };
+
+        const playEstopSound = () => {
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => playTone('square', 800, 0.12, 0.3), i * 160);
+                setTimeout(() => playTone('square', 500, 0.12, 0.3), i * 160 + 80);
+            }
+        };
+
+        const playClickSound = () => { playTone('sine', 1400, 0.04, 0.04); };
+        const playSuccessSound = () => {
+            playTone('sine', 523, 0.1, 0.08);
+            setTimeout(() => playTone('sine', 659, 0.1, 0.08), 90);
+            setTimeout(() => playTone('sine', 784, 0.18, 0.1), 180);
+        };
+        const triggerHaptic = () => { if (navigator.vibrate) navigator.vibrate(40); };
+
+        // --- Icons ---
+        const Icon = ({ path, className = "w-5 h-5", fill = "none" }) => (
+            <svg className={className} fill={fill} stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                {path}
+            </svg>
+        );
+
+        const Icons = {
+            Fleet: <Icon path={<><rect x="2" y="7" width="6" height="6" rx="1.5"/><rect x="16" y="7" width="6" height="6" rx="1.5"/><rect x="9" y="15" width="6" height="6" rx="1.5"/><path d="M5 13v2a2 2 0 0 0 2 2h2"/><path d="M19 13v2a2 2 0 0 1-2 2h-2"/><path d="M12 7v4"/></>} />,
+            Bot: <Icon path={<><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8.01" y2="16"/><line x1="16" y1="16" x2="16.01" y2="16"/></>} />,
+            Dashboard: <Icon path={<><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></>} />,
+            Map: <Icon path={<><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" /><line x1="9" y1="3" x2="9" y2="18" /><line x1="15" y1="6" x2="15" y2="21" /></>} />,
+            Battery: <Icon path={<><rect x="1" y="6" width="18" height="12" rx="2" ry="2" /><line x1="23" y1="13" x2="23" y2="11" /></>} />,
+            Charging: <Icon path={<><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></>} />,
+            Wifi: <Icon path={<><path d="M5 12.55a11 11 0 0 1 14.08 0" /><path d="M1.42 9a16 16 0 0 1 21.16 0" /><path d="M8.53 16.11a6 6 0 0 1 6.95 0" /><line x1="12" y1="20" x2="12.01" y2="20" /></>} />,
+            ArrowUp: <Icon path={<><line x1="12" y1="19" x2="12" y2="5" /><polyline points="5 12 12 5 19 12" /></>} />,
+            ArrowDown: <Icon path={<><line x1="12" y1="5" x2="12" y2="19" /><polyline points="19 12 12 19 5 12" /></>} />,
+            ArrowLeft: <Icon path={<><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></>} />,
+            ArrowRight: <Icon path={<><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></>} />,
+            Alert: <Icon path={<><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></>} />,
+            Play: <Icon path={<polygon points="5 3 19 12 5 21 5 3" />} />,
+            Stop: <Icon path={<><circle cx="12" cy="12" r="10" /><rect x="9" y="9" width="6" height="6" /></>} />,
+            Target: <Icon path={<><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></>} />,
+            Waypoint: <Icon path={<><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></>} />,
+            Dock: <Icon path={<><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 12h6"/><path d="M12 9v6"/></>} />,
+            Box: <Icon path={<><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></>} />,
+            Route: <Icon path={<><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></>} />,
+            Traffic: <Icon path={<><rect x="6" y="2" width="12" height="20" rx="3"/><circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></>} />,
+            Volume: <Icon path={<><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></>} />,
+            VolumeX: <Icon path={<><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></>} />
+        };
+
+        // --- Standard Preset Stations / Waypoints ---
+        const PRESET_WAYPOINTS = [
+            { id: 'dock1', name: 'Dock 01 (Alpha)', type: 'dock', x: -3.0, y: -2.5, assignedBot: 'amr1' },
+            { id: 'dock2', name: 'Dock 02 (Beta)', type: 'dock', x: -1.5, y: -2.5, assignedBot: 'amr2' },
+            { id: 'dock3', name: 'Dock 03 (Gamma)', type: 'dock', x: 0.0, y: -2.5, assignedBot: 'amr3' },
+            { id: 'bay_a', name: 'Loading Bay A', type: 'pickup', x: 2.8, y: 2.8 },
+            { id: 'bay_b', name: 'Dropoff Bay B', type: 'dropoff', x: -2.8, y: 2.2 },
+            { id: 'assembly', name: 'Main Assembly', type: 'workstation', x: 0.0, y: 0.5 },
+            { id: 'storage', name: 'Rack Storage C', type: 'storage', x: 3.2, y: -1.2 },
+            { id: 'qc', name: 'Quality Inspection', type: 'inspection', x: -0.5, y: 3.2 }
+        ];
+
+        // --- Default Robot Configs ---
+        const DEFAULT_ROBOTS = [
+            {
+                id: 'amr1',
+                code: 'AMR-01',
+                name: 'Alpha Bot',
+                themeColor: '#06b6d4',
+                colorName: 'cyan',
+                badgeClass: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/40',
+                glowClass: 'shadow-[0_0_15px_rgba(6,182,212,0.35)]',
+                borderActive: 'border-cyan-500 ring-2 ring-cyan-500/30',
+                namespace: '/amr1',
+                ip: 'localhost',
+                port: '9090',
+                status: 'DISCONNECTED',
+                mode: 'AUTONOMOUS',
+                navStatus: 'IDLE',
+                battery: 95,
+                isCharging: false,
+                pose: { x: -3.0, y: -2.5, theta: 1.57 },
+                goalPose: null,
+                path: [],
+                activeCommand: null,
+                activeTask: 'Standby at Dock 01',
+                linearSpeed: 0.0,
+                angularSpeed: 0.0,
+                linearSpeedSetting: 0.4,
+                angularSpeedSetting: 0.8,
+                totalDistance: 124.6,
+                health: 'OPTIMAL',
+                carryingObject: null,
+                taskPriority: 1,
+                spatiotemporalState: 'FREE'
+            },
+            {
+                id: 'amr2',
+                code: 'AMR-02',
+                name: 'Beta Bot',
+                themeColor: '#8b5cf6',
+                colorName: 'purple',
+                badgeClass: 'bg-purple-500/15 text-purple-400 border-purple-500/40',
+                glowClass: 'shadow-[0_0_15px_rgba(139,92,246,0.35)]',
+                borderActive: 'border-purple-500 ring-2 ring-purple-500/30',
+                namespace: '/amr2',
+                ip: 'localhost',
+                port: '9090',
+                status: 'DISCONNECTED',
+                mode: 'AUTONOMOUS',
+                navStatus: 'IDLE',
+                battery: 82,
+                isCharging: false,
+                pose: { x: -1.5, y: -2.5, theta: 1.57 },
+                goalPose: null,
+                path: [],
+                activeCommand: null,
+                activeTask: 'Standby at Dock 02',
+                linearSpeed: 0.0,
+                angularSpeed: 0.0,
+                linearSpeedSetting: 0.4,
+                angularSpeedSetting: 0.8,
+                totalDistance: 98.3,
+                health: 'OPTIMAL',
+                carryingObject: null,
+                taskPriority: 1,
+                spatiotemporalState: 'FREE'
+            },
+            {
+                id: 'amr3',
+                code: 'AMR-03',
+                name: 'Gamma Bot',
+                themeColor: '#f59e0b',
+                colorName: 'amber',
+                badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/40',
+                glowClass: 'shadow-[0_0_15px_rgba(245,158,11,0.35)]',
+                borderActive: 'border-amber-500 ring-2 ring-amber-500/30',
+                namespace: '/amr3',
+                ip: 'localhost',
+                port: '9090',
+                status: 'DISCONNECTED',
+                mode: 'MANUAL',
+                navStatus: 'IDLE',
+                battery: 68,
+                isCharging: false,
+                pose: { x: 0.0, y: -2.5, theta: 1.57 },
+                goalPose: null,
+                path: [],
+                activeCommand: null,
+                activeTask: 'Manual Control Ready',
+                linearSpeed: 0.0,
+                angularSpeed: 0.0,
+                linearSpeedSetting: 0.4,
+                angularSpeedSetting: 0.8,
+                totalDistance: 215.1,
+                health: 'OPTIMAL',
+                carryingObject: null,
+                taskPriority: 1,
+                spatiotemporalState: 'FREE'
+            }
+        ];
+
+        // --- Hungarian Algorithm Cost Evaluator ---
+        function computeTaskCost(bot, task) {
+            const dx = bot.pose.x - task.pickup.x;
+            const dy = bot.pose.y - task.pickup.y;
+            const dist = Math.hypot(dx, dy);
+
+            const distCost = dist * 2.5;
+            const batteryPenalty = (100 - bot.battery) * 0.25;
+            const busyPenalty = (bot.navStatus === 'NAVIGATING' || bot.carryingObject) ? 35 : 0;
+            const priorityBonus = (task.priority - 1) * 4;
+
+            const totalCost = Math.max(0.1, distCost + batteryPenalty + busyPenalty - priorityBonus);
+
+            return {
+                totalCost: parseFloat(totalCost.toFixed(2)),
+                dist: parseFloat(dist.toFixed(2)),
+                distCost: parseFloat(distCost.toFixed(2)),
+                batteryPenalty: parseFloat(batteryPenalty.toFixed(2)),
+                busyPenalty: parseFloat(busyPenalty.toFixed(2)),
+                priorityBonus
+            };
+        }
+
+        // --- Custom Hook for 3-Robot Fleet Management ---
+        const useFleetBackend = () => {
+            const [robots, setRobots] = useState(DEFAULT_ROBOTS);
+            const [activeBotId, setActiveBotId] = useState('amr1');
+            const [simulationMode, setSimulationMode] = useState(false);
+            const [mapData, setMapData] = useState(null);
+            const [obstacles, setObstacles] = useState([]);
+            const [logs, setLogs] = useState([]);
+            const [missions, setMissions] = useState([]);
+            const [robotFollow, setRobotFollow] = useState(false);
+            const [proximityAlert, setProximityAlert] = useState(null);
+            const [trafficConflict, setTrafficConflict] = useState(null);
+            const [soundEnabled, setSoundEnabled] = useState(true);
+
+            // Modals
+            const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+
+            const rosConnectionsRef = useRef({});
+            const simIntervalRef = useRef(null);
+
+            const addLog = useCallback((level, botCode, msg) => {
+                setLogs(prev => {
+                    const newLog = {
+                        id: Math.random().toString(36).substr(2, 9),
+                        level,
+                        botCode: botCode || 'FLEET',
+                        msg,
+                        time: new Date()
+                    };
+                    return [newLog, ...prev.slice(0, 69)];
+                });
+            }, []);
+
+            const updateRobot = useCallback((botId, patch) => {
+                setRobots(prev => prev.map(bot => {
+                    if (bot.id === botId) {
+                        return typeof patch === 'function' ? patch(bot) : { ...bot, ...patch };
+                    }
+                    return bot;
+                }));
+            }, []);
+
+            const safePlaySound = useCallback((fn) => {
+                if (soundEnabled) fn();
+            }, [soundEnabled]);
+
+            // =========================================================================
+            // INDEPENDENT PER-AMR WEBSOCKET CONNECTION ENGINE
+            // =========================================================================
+            const connectBot = useCallback((botId) => {
+                const bot = robots.find(b => b.id === botId);
+                if (!bot) return;
+
+                if (rosConnectionsRef.current[botId]?.ros) {
+                    try { rosConnectionsRef.current[botId].ros.close(); } catch(e){}
+                }
+
+                addLog(2, bot.code, `Connecting to ws://${bot.ip}:${bot.port}...`);
+                updateRobot(botId, { status: 'CONNECTING...' });
+
+                try {
+                    const ros = new ROSLIB.Ros({ url: `ws://${bot.ip}:${bot.port}` });
+
+                    ros.on('connection', () => {
+                        addLog(2, bot.code, `Online! Connected to ws://${bot.ip}:${bot.port}`);
+                        safePlaySound(playConnectSound);
+                        updateRobot(botId, { status: 'ONLINE' });
+
+                        const ns = bot.namespace.replace(/\/$/, '');
+
+                        // Publishers
+                        const cmdVel = new ROSLIB.Topic({
+                            ros,
+                            name: `${ns}/motor_cmd`,
+                            messageType: 'std_msgs/String'
+                        });
+                        const goalPosePub = new ROSLIB.Topic({
+                            ros,
+                            name: `${ns}/goal_pose`,
+                            messageType: 'geometry_msgs/PoseStamped'
+                        });
+                        const actionClient = new ROSLIB.ActionClient({
+                            ros,
+                            serverName: `${ns}/navigate_to_pose`,
+                            actionName: 'nav2_msgs/action/NavigateToPose'
+                        });
+
+                        // Subscriptions (with namespaced and standalone fallback)
+                        const setupOdomSub = (topicName) => {
+                            const sub = new ROSLIB.Topic({ ros, name: topicName, messageType: 'nav_msgs/Odometry' });
+                            sub.subscribe(msg => {
+                                if (msg.pose && msg.pose.pose) {
+                                    const p = msg.pose.pose.position;
+                                    const q = msg.pose.pose.orientation;
+                                    const yaw = Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z));
+                                    const speed = msg.twist && msg.twist.twist ? Math.hypot(msg.twist.twist.linear.x, msg.twist.twist.linear.y) : 0;
+                                    updateRobot(botId, b => ({
+                                        ...b,
+                                        pose: { x: p.x || 0, y: p.y || 0, theta: yaw || 0 },
+                                        linearSpeed: parseFloat(speed.toFixed(2))
+                                    }));
+                                }
+                            });
+                        };
+                        setupOdomSub(`${ns}/odom`);
+                        setupOdomSub('/odom');
+
+                        const setupBatterySub = (topicName) => {
+                            const sub = new ROSLIB.Topic({ ros, name: topicName, messageType: 'sensor_msgs/BatteryState' });
+                            sub.subscribe(msg => {
+                                if (msg.percentage !== undefined) {
+                                    updateRobot(botId, { battery: Math.round(msg.percentage * 100) });
+                                }
+                            });
+                        };
+                        setupBatterySub(`${ns}/battery_state`);
+                        setupBatterySub('/battery_state');
+
+                        const setupPlanSub = (topicName) => {
+                            const sub = new ROSLIB.Topic({ ros, name: topicName, messageType: 'nav_msgs/Path' });
+                            sub.subscribe(msg => {
+                                if (msg.poses) {
+                                    const points = msg.poses.map(pt => ({ x: pt.pose.position.x, y: pt.pose.position.y }));
+                                    updateRobot(botId, { path: points });
+                                }
+                            });
+                        };
+                        setupPlanSub(`${ns}/plan`);
+                        setupPlanSub('/plan');
+
+                        const statusTopic = new ROSLIB.Topic({
+                            ros,
+                            name: `${ns}/navigate_to_pose/_action/status`,
+                            messageType: 'action_msgs/GoalStatusArray'
+                        });
+                        statusTopic.subscribe(msg => {
+                            if (msg.status_list && msg.status_list.length > 0) {
+                                const code = msg.status_list[msg.status_list.length - 1].status;
+                                let s = 'IDLE';
+                                if (code === 1) s = 'PLANNING';
+                                else if (code === 2) s = 'NAVIGATING';
+                                else if (code === 4) s = 'REACHED';
+                                else if (code === 5 || code === 3) s = 'CANCELED';
+                                else if (code === 6) s = 'FAILED';
+                                updateRobot(botId, { navStatus: s });
+                            }
+                        });
+
+                        const mapSub = new ROSLIB.Topic({
+                            ros,
+                            name: '/map',
+                            messageType: 'nav_msgs/OccupancyGrid'
+                        });
+                        mapSub.subscribe(msg => {
+                            setMapData({ info: msg.info, data: msg.data });
+                        });
+
+                        const logSub = new ROSLIB.Topic({
+                            ros,
+                            name: '/rosout',
+                            messageType: 'rosgraph_msgs/Log'
+                        });
+                        logSub.subscribe(msg => {
+                            addLog(msg.level, bot.code, msg.msg);
+                        });
+
+                        rosConnectionsRef.current[botId] = { ros, cmdVel, goalPosePub, actionClient };
+                    });
+
+                    ros.on('error', () => {
+                        addLog(8, bot.code, `Error connecting to ws://${bot.ip}:${bot.port}`);
+                        safePlaySound(playErrorSound);
+                        updateRobot(botId, { status: 'ERROR' });
+                    });
+
+                    ros.on('close', () => {
+                        addLog(4, bot.code, `Closed connection to ws://${bot.ip}:${bot.port}`);
+                        updateRobot(botId, { status: 'DISCONNECTED', path: [] });
+                    });
+                } catch(e) {
+                    addLog(8, bot.code, `Exception: ${e.message}`);
+                    updateRobot(botId, { status: 'ERROR' });
+                }
+            }, [robots, updateRobot, addLog, safePlaySound]);
+
+            const disconnectBot = useCallback((botId) => {
+                const conn = rosConnectionsRef.current[botId];
+                if (conn?.ros) {
+                    try { conn.ros.close(); } catch(e){}
+                }
+                delete rosConnectionsRef.current[botId];
+                updateRobot(botId, { status: 'DISCONNECTED', navStatus: 'IDLE', path: [] });
+                addLog(4, botId.toUpperCase(), 'Disconnected.');
+            }, [updateRobot, addLog]);
+
+            const connectAll = useCallback(() => {
+                robots.forEach(b => connectBot(b.id));
+            }, [robots, connectBot]);
+
+            const disconnectAll = useCallback(() => {
+                robots.forEach(b => disconnectBot(b.id));
+            }, [robots, disconnectBot]);
+
+            // Spatiotemporal proximity & conflict monitor
+            useEffect(() => {
+                const r = robots;
+                let foundConflict = null;
+                let closestPair = null;
+                let minDistance = Infinity;
+
+                for (let i = 0; i < r.length; i++) {
+                    for (let j = i + 1; j < r.length; j++) {
+                        const b1 = r[i];
+                        const b2 = r[j];
+                        const dist = Math.hypot(b1.pose.x - b2.pose.x, b1.pose.y - b2.pose.y);
+                        
+                        if (dist < minDistance) {
+                            minDistance = dist;
+                            closestPair = { botA: b1.code, botB: b2.code, distance: dist };
+                        }
+
+                        if (b1.navStatus === 'NAVIGATING' && b2.navStatus === 'NAVIGATING' && dist < 1.6) {
+                            const b1Priority = b1.taskPriority || 1;
+                            const b2Priority = b2.taskPriority || 1;
+
+                            const higherBot = b1Priority >= b2Priority ? b1 : b2;
+                            const yieldingBot = b1Priority >= b2Priority ? b2 : b1;
+
+                            foundConflict = {
+                                higherBot: higherBot.code,
+                                yieldingBot: yieldingBot.code,
+                                distance: dist,
+                                location: {
+                                    x: (b1.pose.x + b2.pose.x) / 2,
+                                    y: (b1.pose.y + b2.pose.y) / 2
+                                },
+                                action: `${yieldingBot.code} yielding corridor to ${higherBot.code} (P${higherBot.taskPriority})`
+                            };
+                        }
+                    }
+                }
+
+                setProximityAlert(closestPair && minDistance < 1.2 ? closestPair : null);
+                setTrafficConflict(foundConflict);
+
+                if (foundConflict) {
+                    setRobots(prev => prev.map(bot => {
+                        if (bot.code === foundConflict.yieldingBot) {
+                            return { ...bot, spatiotemporalState: 'YIELDING' };
+                        }
+                        return { ...bot, spatiotemporalState: 'FREE' };
+                    }));
+                } else {
+                    setRobots(prev => prev.map(bot => ({ ...bot, spatiotemporalState: 'FREE' })));
+                }
+            }, [robots]);
+
+            // Simulation Engine
+            useEffect(() => {
+                if (!simulationMode) {
+                    if (simIntervalRef.current) clearInterval(simIntervalRef.current);
+                    return;
+                }
+
+                addLog(2, 'FLEET', '*** DEMO SIMULATION ENGINE ACTIVE ***');
+                safePlaySound(playSuccessSound);
+                setRobots(prev => prev.map(b => ({ ...b, status: 'ONLINE' })));
+
+                simIntervalRef.current = setInterval(() => {
+                    setRobots(prev => prev.map(bot => {
+                        let { pose, goalPose, path, navStatus, mode, battery, isCharging, totalDistance, linearSpeed, spatiotemporalState, carryingObject } = bot;
+
+                        if (isCharging) {
+                            battery = Math.min(100, battery + 0.1);
+                        } else {
+                            battery = Math.max(5, battery - 0.015);
+                        }
+
+                        if (spatiotemporalState === 'YIELDING') {
+                            return { ...bot, linearSpeed: 0.0 };
+                        }
+
+                        if (mode === 'AUTONOMOUS' && goalPose && (navStatus === 'NAVIGATING' || navStatus === 'PLANNING')) {
+                            const dx = goalPose.x - pose.x;
+                            const dy = goalPose.y - pose.y;
+                            const dist = Math.hypot(dx, dy);
+                            const targetTheta = Math.atan2(dy, dx);
+
+                            if (dist < 0.2) {
+                                navStatus = 'REACHED';
+                                linearSpeed = 0;
+                                pose.theta = targetTheta;
+                                path = [];
+                                isCharging = (goalPose.x <= -1.0 && goalPose.y <= -2.0);
+
+                                setMissions(msns => msns.map(m => {
+                                    if (m.robotId === bot.id && m.status === 'IN_PROGRESS') {
+                                        if (m.phase === 'TO_PICKUP') {
+                                            setTimeout(() => {
+                                                updateRobot(bot.id, b => ({
+                                                    ...b,
+                                                    carryingObject: m.title,
+                                                    goalPose: { x: m.dropoffCoords.x, y: m.dropoffCoords.y, name: m.dropoffName },
+                                                    navStatus: 'NAVIGATING',
+                                                    activeTask: `Transporting [${m.title}] -> ${m.dropoffName}`
+                                                }));
+                                                addLog(2, bot.code, `📦 Object loaded. Moving to ${m.dropoffName}`);
+                                            }, 1200);
+
+                                            return { ...m, phase: 'TO_DROPOFF', progress: 50 };
+                                        } else if (m.phase === 'TO_DROPOFF') {
+                                            updateRobot(bot.id, b => ({
+                                                ...b,
+                                                carryingObject: null,
+                                                activeTask: 'Mission Complete (Idle)'
+                                            }));
+                                            addLog(2, bot.code, `✅ Delivered [${m.title}] to ${m.dropoffName}`);
+                                            return { ...m, status: 'COMPLETED', phase: 'DELIVERED', progress: 100 };
+                                        }
+                                    }
+                                    return m;
+                                }));
+
+                            } else {
+                                navStatus = 'NAVIGATING';
+                                const step = 0.045;
+                                const currentTheta = pose.theta;
+                                const diffTheta = Math.atan2(Math.sin(targetTheta - currentTheta), Math.cos(targetTheta - currentTheta));
+                                const newTheta = currentTheta + Math.sign(diffTheta) * Math.min(Math.abs(diffTheta), 0.16);
+
+                                pose = {
+                                    x: pose.x + Math.cos(newTheta) * step,
+                                    y: pose.y + Math.sin(newTheta) * step,
+                                    theta: newTheta
+                                };
+                                linearSpeed = 0.45;
+                                totalDistance += step;
+
+                                path = [
+                                    { x: pose.x, y: pose.y },
+                                    { x: (pose.x + goalPose.x) / 2 + Math.sin(Date.now() / 900) * 0.1, y: (pose.y + goalPose.y) / 2 },
+                                    { x: goalPose.x, y: goalPose.y }
+                                ];
+                            }
+                        } else if (mode === 'MANUAL' && bot.activeCommand) {
+                            const cmd = bot.activeCommand;
+                            const step = 0.05;
+                            const turnStep = 0.1;
+                            let { x, y, theta } = pose;
+
+                            if (cmd === 'MOVE_FORWARD') {
+                                x += Math.cos(theta) * step;
+                                y += Math.sin(theta) * step;
+                                linearSpeed = 0.45;
+                                totalDistance += step;
+                            } else if (cmd === 'BACKWARD') {
+                                x -= Math.cos(theta) * step;
+                                y -= Math.sin(theta) * step;
+                                linearSpeed = -0.3;
+                                totalDistance += step;
+                            } else if (cmd === 'TURN_LEFT') {
+                                theta += turnStep;
+                            } else if (cmd === 'TURN_RIGHT') {
+                                theta -= turnStep;
+                            }
+                            pose = { x, y, theta };
+                        } else {
+                            linearSpeed = 0;
+                        }
+
+                        return {
+                            ...bot,
+                            pose,
+                            goalPose,
+                            path,
+                            navStatus,
+                            battery: Math.round(battery),
+                            isCharging,
+                            totalDistance: parseFloat(totalDistance.toFixed(2)),
+                            linearSpeed
+                        };
+                    }));
+                }, 100);
+
+                return () => {
+                    if (simIntervalRef.current) clearInterval(simIntervalRef.current);
+                };
+            }, [simulationMode, addLog, safePlaySound, updateRobot]);
+
+            // Allocate task via Hungarian Algorithm
+            const allocateAndDispatchTask = useCallback((taskSpec) => {
+                safePlaySound(playSuccessSound);
+                triggerHaptic();
+
+                const costEvaluations = robots.map(bot => {
+                    return {
+                        bot,
+                        ...computeTaskCost(bot, taskSpec)
+                    };
+                });
+
+                costEvaluations.sort((a, b) => a.totalCost - b.totalCost);
+                const winningEval = costEvaluations[0];
+                const assignedBot = winningEval.bot;
+
+                addLog(2, 'FLEET', `Hungarian Algorithm assigned [${taskSpec.title}] to ${assignedBot.code} (Cost: ${winningEval.totalCost})`);
+
+                const newMission = {
+                    id: `TSK-${Math.floor(100 + Math.random() * 900)}`,
+                    title: taskSpec.title,
+                    robotId: assignedBot.id,
+                    pickupName: taskSpec.pickup.name,
+                    dropoffName: taskSpec.dropoff.name,
+                    pickupCoords: { x: taskSpec.pickup.x, y: taskSpec.pickup.y },
+                    dropoffCoords: { x: taskSpec.dropoff.x, y: taskSpec.dropoff.y },
+                    status: 'IN_PROGRESS',
+                    phase: 'TO_PICKUP',
+                    progress: 20,
+                    priority: taskSpec.priority,
+                    createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                };
+
+                setMissions(prev => [newMission, ...prev]);
+
+                updateRobot(assignedBot.id, bot => {
+                    const conn = rosConnectionsRef.current[assignedBot.id];
+                    if (conn && conn.goalPosePub) {
+                        conn.goalPosePub.publish(new ROSLIB.Message({
+                            header: { frame_id: 'map', stamp: { secs: Math.floor(Date.now() / 1000), nsecs: 0 } },
+                            pose: {
+                                position: { x: taskSpec.pickup.x, y: taskSpec.pickup.y, z: 0.0 },
+                                orientation: { x: 0, y: 0, z: 0, w: 1.0 }
+                            }
+                        }));
+                    }
+
+                    return {
+                        ...bot,
+                        mode: 'AUTONOMOUS',
+                        goalPose: { x: taskSpec.pickup.x, y: taskSpec.pickup.y, name: `Pickup: ${taskSpec.pickup.name}` },
+                        navStatus: 'NAVIGATING',
+                        taskPriority: taskSpec.priority,
+                        activeTask: `Fetching ${taskSpec.title} at ${taskSpec.pickup.name}`
+                    };
+                });
+
+                return winningEval;
+            }, [robots, updateRobot, addLog, safePlaySound]);
+
+            const dispatchGoal = useCallback((botId, target) => {
+                safePlaySound(playClickSound);
+                triggerHaptic();
+
+                updateRobot(botId, bot => {
+                    addLog(2, bot.code, `Target dispatched: (${target.x.toFixed(2)}, ${target.y.toFixed(2)}) [${target.name || 'Waypoint'}]`);
+                    
+                    const conn = rosConnectionsRef.current[botId];
+                    if (conn && conn.goalPosePub) {
+                        conn.goalPosePub.publish(new ROSLIB.Message({
+                            header: { frame_id: 'map', stamp: { secs: Math.floor(Date.now() / 1000), nsecs: 0 } },
+                            pose: {
+                                position: { x: target.x, y: target.y, z: 0.0 },
+                                orientation: { x: 0, y: 0, z: 0, w: 1.0 }
+                            }
+                        }));
+                    }
+
+                    return {
+                        ...bot,
+                        goalPose: { x: target.x, y: target.y, name: target.name || 'Target' },
+                        navStatus: 'PLANNING',
+                        mode: 'AUTONOMOUS',
+                        activeTask: `Navigating to ${target.name || 'Target'}`
+                    };
+                });
+            }, [updateRobot, addLog, safePlaySound]);
+
+            const cancelNavigation = useCallback((botId) => {
+                safePlaySound(playClickSound);
+                updateRobot(botId, bot => {
+                    addLog(4, bot.code, 'Autonomous navigation canceled.');
+                    const conn = rosConnectionsRef.current[botId];
+                    if (conn && conn.actionClient) {
+                        try { conn.actionClient.cancel(); } catch(e){}
+                    }
+                    if (conn && conn.cmdVel) {
+                        conn.cmdVel.publish(new ROSLIB.Message({ data: 's' }));
+                    }
+                    return {
+                        ...bot,
+                        goalPose: null,
+                        path: [],
+                        navStatus: 'CANCELED',
+                        activeTask: 'Navigation Halted'
+                    };
+                });
+            }, [updateRobot, addLog, safePlaySound]);
+
+            const sendManualCommand = useCallback((cmdString) => {
+                updateRobot(activeBotId, bot => {
+                    const conn = rosConnectionsRef.current[activeBotId];
+                    let rosChar = 's';
+                    if (cmdString === 'MOVE_FORWARD') rosChar = 'f';
+                    else if (cmdString === 'BACKWARD') rosChar = 'b';
+                    else if (cmdString === 'TURN_LEFT') rosChar = 'l';
+                    else if (cmdString === 'TURN_RIGHT') rosChar = 'r';
+
+                    if (conn && conn.cmdVel) {
+                        conn.cmdVel.publish(new ROSLIB.Message({ data: rosChar }));
+                    }
+
+                    return {
+                        ...bot,
+                        activeCommand: cmdString === 'STOP' ? null : cmdString
+                    };
+                });
+            }, [activeBotId, updateRobot]);
+
+            const recallAllToDock = useCallback(() => {
+                safePlaySound(playClickSound);
+                addLog(2, 'FLEET', 'Order issued: Recalling all 3 AMR bots to docking stations!');
+                
+                PRESET_WAYPOINTS.filter(w => w.type === 'dock').forEach(dock => {
+                    if (dock.assignedBot) {
+                        dispatchGoal(dock.assignedBot, dock);
+                    }
+                });
+            }, [dispatchGoal, addLog, safePlaySound]);
+
+            const emergencyStopAll = useCallback(() => {
+                safePlaySound(playEstopSound);
+                triggerHaptic();
+                addLog(16, 'FLEET', '🚨 GLOBAL FLEET EMERGENCY STOP ENGAGED! ALL BOTS HALTED!');
+
+                Object.values(rosConnectionsRef.current).forEach(conn => {
+                    try {
+                        if (conn.cmdVel) conn.cmdVel.publish(new ROSLIB.Message({ data: 's' }));
+                        if (conn.actionClient) conn.actionClient.cancel();
+                    } catch(e){}
+                });
+
+                setRobots(prev => prev.map(b => ({
+                    ...b,
+                    status: 'ESTOP',
+                    mode: 'MANUAL',
+                    navStatus: 'CANCELED',
+                    goalPose: null,
+                    path: [],
+                    activeCommand: null,
+                    activeTask: 'EMERGENCY STOP'
+                })));
+
+                setTimeout(() => {
+                    setRobots(prev => prev.map(b => (b.status === 'ESTOP' ? { ...b, status: 'ONLINE', activeTask: 'Ready' } : b)));
+                    addLog(4, 'FLEET', 'Emergency stop cleared.');
+                }, 3500);
+            }, [addLog, safePlaySound]);
+
+            const activeRobot = useMemo(() => {
+                return robots.find(b => b.id === activeBotId) || robots[0];
+            }, [robots, activeBotId]);
+
+            return {
+                robots,
+                activeBotId,
+                setActiveBotId,
+                activeRobot,
+                updateRobot,
+                simulationMode,
+                setSimulationMode,
+                connectBot,
+                disconnectBot,
+                connectAll,
+                disconnectAll,
+                dispatchGoal,
+                cancelNavigation,
+                sendManualCommand,
+                recallAllToDock,
+                emergencyStopAll,
+                mapData,
+                obstacles,
+                logs,
+                addLog,
+                missions,
+                robotFollow,
+                setRobotFollow,
+                proximityAlert,
+                trafficConflict,
+                soundEnabled,
+                setSoundEnabled,
+                allocateAndDispatchTask,
+                isTaskModalOpen,
+                setIsTaskModalOpen
+            };
+        };
+
+        // --- TOP NAVIGATION / COMMAND BAR (CLEANED & STREAMLINED) ---
+        const FleetTopBar = ({ 
+            theme, 
+            toggleTheme, 
+            robots, 
+            activeBotId, 
+            setActiveBotId, 
+            connectAll, 
+            disconnectAll,
+            simulationMode,
+            setSimulationMode,
+            emergencyStopAll,
+            soundEnabled,
+            setSoundEnabled,
+            proximityAlert,
+            trafficConflict,
+            openTaskModal
+        }) => {
+            const onlineCount = robots.filter(b => b.status === 'ONLINE').length;
+            const hasEstop = robots.some(b => b.status === 'ESTOP');
+
+            return (
+                <header className="glass-panel mx-5 mt-4 p-4 px-6 flex flex-wrap items-center justify-between gap-4 shrink-0 z-20 relative overflow-hidden border border-slate-200/80 dark:border-slate-800">
+                    {/* Brand / Logo */}
+                    <div className="flex items-center space-x-3">
+                        <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-500 via-purple-500 to-amber-500 p-0.5 shadow-lg shadow-cyan-500/20">
+                            <div className="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center text-white font-display font-black text-xl">
+                                {Icons.Fleet}
+                            </div>
+                        </div>
+                        <div>
+                            <h1 className="font-display font-bold text-2xl tracking-wide leading-tight text-slate-800 dark:text-white">
+                                AMR Command Center
+                            </h1>
+                            <span className="text-xs uppercase tracking-widest text-slate-400 font-medium leading-none">Fleet Interface v2.0</span>
+                        </div>
+                    </div>
+
+                    {/* Robot Selector Pills */}
+                    <div className="flex items-center bg-slate-100/80 dark:bg-slate-900/80 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-inner">
+                        {robots.map((bot) => {
+                            const isActive = bot.id === activeBotId;
+                            return (
+                                <button
+                                    key={bot.id}
+                                    onClick={() => { setActiveBotId(bot.id); playClickSound(); }}
+                                    className={`relative flex items-center space-x-2 px-3.5 py-1.5 rounded-xl font-display font-semibold text-xs tracking-wider transition-all duration-200 ${
+                                        isActive 
+                                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-md' 
+                                            : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
+                                    }`}
+                                >
+                                    <span 
+                                        className="w-2.5 h-2.5 rounded-full shadow-sm"
+                                        style={{ backgroundColor: bot.themeColor }}
+                                    />
+                                    <span>{bot.code}</span>
+                                    <span className="font-mono text-[10px] opacity-70">({bot.battery}%)</span>
+                                    {bot.carryingObject && (
+                                        <span className="text-amber-400 font-bold animate-pulse text-[10px]" title="Carrying payload">📦</span>
+                                    )}
+                                    {isActive && (
+                                        <span 
+                                            className="absolute bottom-0 left-2 right-2 h-0.5 rounded-full"
+                                            style={{ backgroundColor: bot.themeColor }}
+                                        />
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {/* Spatiotemporal Conflict Banner */}
+                    {trafficConflict && (
+                        <div className="animate-pulse flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-purple-500/20 border border-purple-500/50 text-purple-400 text-xs font-semibold">
+                            <span>{Icons.Traffic}</span>
+                            <span>{trafficConflict.action}</span>
+                        </div>
+                    )}
+
+                    {/* Proximity Warning Banner */}
+                    {proximityAlert && !trafficConflict && (
+                        <div className="animate-bounce flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-500 text-xs font-semibold">
+                            <span>{Icons.Alert}</span>
+                            <span>PROXIMITY: {proximityAlert.botA} & {proximityAlert.botB} ({proximityAlert.distance.toFixed(2)}m)</span>
+                        </div>
+                    )}
+
+                    {/* Action Hub */}
+                    <div className="flex items-center space-x-2.5">
+                        {/* New Pick & Drop Task Button */}
+                        <button
+                            onClick={openTaskModal}
+                            className="px-3.5 py-2 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white font-display font-bold text-xs tracking-wider rounded-xl shadow-lg shadow-emerald-500/20 active:scale-95 transition-all flex items-center space-x-1.5"
+                        >
+                            <span>{Icons.Box}</span>
+                            <span>New Pick Task</span>
+                        </button>
+
+                        {/* Connect All / Disconnect All */}
+                        {onlineCount < 3 ? (
+                            <button
+                                onClick={connectAll}
+                                className="px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-cyan-400 font-display font-bold text-xs tracking-wider rounded-xl border border-cyan-500/30 transition-all"
+                            >
+                                Connect All
+                            </button>
+                        ) : (
+                            <button
+                                onClick={disconnectAll}
+                                className="px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-400 font-display font-bold text-xs tracking-wider rounded-xl border border-slate-700 transition-all"
+                            >
+                                Disconnect All
+                            </button>
+                        )}
+
+                        {/* Simulation / Demo Mode Toggle */}
+                        <button
+                            onClick={() => { setSimulationMode(!simulationMode); playClickSound(); }}
+                            className={`px-3 py-2 rounded-xl font-display font-bold text-xs tracking-wider border transition-all flex items-center space-x-1.5 ${
+                                simulationMode 
+                                    ? 'bg-purple-500/20 text-purple-400 border-purple-500/50 shadow-[0_0_15px_rgba(139,92,246,0.3)]' 
+                                    : 'bg-slate-100 dark:bg-slate-800/40 text-slate-500 border-slate-200 dark:border-slate-700/50 hover:text-purple-400'
+                            }`}
+                        >
+                            <span>Sim Demo</span>
+                            <span className={`w-2 h-2 rounded-full ${simulationMode ? 'bg-purple-400 animate-ping' : 'bg-slate-400'}`}></span>
+                        </button>
+
+                        {/* Sound Toggle */}
+                        <button 
+                            onClick={() => setSoundEnabled(!soundEnabled)}
+                            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 text-slate-500 hover:text-cyan-400 transition-colors"
+                        >
+                            {soundEnabled ? Icons.Volume : Icons.VolumeX}
+                        </button>
+
+                        {/* Theme Toggle */}
+                        <button 
+                            onClick={toggleTheme} 
+                            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 text-slate-500 hover:text-amber-400 transition-colors font-mono text-xs font-bold"
+                        >
+                            {theme === 'dark' ? '☀️' : '🌙'}
+                        </button>
+
+                        {/* Global Fleet Emergency Stop Button */}
+                        <button
+                            onClick={emergencyStopAll}
+                            className={`px-3.5 py-2 rounded-xl font-display font-extrabold text-xs tracking-widest uppercase transition-all duration-200 flex items-center space-x-1.5 text-white shadow-lg active:scale-95 ${
+                                hasEstop 
+                                    ? 'bg-red-600 animate-pulse ring-4 ring-red-500/50' 
+                                    : 'bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 shadow-red-500/30'
+                            }`}
+                        >
+                            <span className="w-4 h-4">{Icons.Alert}</span>
+                            <span>E-Stop</span>
+                        </button>
+                    </div>
+                </header>
+            );
+        };
+
+        // --- FLEET OVERVIEW / STATUS CARDS (WITH SEPARATE IP SECTION FOR EACH AMR) ---
+        const FleetStatusCards = ({ robots, activeBotId, setActiveBotId, dispatchGoal, cancelNavigation, connectBot, disconnectBot, updateRobot }) => {
+            return (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mx-5 mt-4">
+                    {robots.map((bot) => {
+                        const isSelected = bot.id === activeBotId;
+                        const isOnline = bot.status === 'ONLINE';
+                        const isEstop = bot.status === 'ESTOP';
+                        const isYielding = bot.spatiotemporalState === 'YIELDING';
+
+                        return (
+                            <div 
+                                key={bot.id}
+                                onClick={() => { setActiveBotId(bot.id); playClickSound(); }}
+                                className={`glass-panel p-4 cursor-pointer relative overflow-hidden transition-all duration-300 border ${
+                                    isSelected 
+                                        ? bot.borderActive + ' ' + bot.glowClass
+                                        : 'border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                                }`}
+                            >
+                                <div 
+                                    className="absolute top-0 left-0 right-0 h-1"
+                                    style={{ backgroundColor: bot.themeColor }}
+                                />
+
+                                <div className="flex items-center justify-between mb-2">
+                                    <div className="flex items-center space-x-2.5">
+                                        <div 
+                                            className="w-8 h-8 rounded-xl flex items-center justify-center font-display font-black text-sm text-white shadow-md relative"
+                                            style={{ backgroundColor: bot.themeColor }}
+                                        >
+                                            {bot.code.slice(-2)}
+                                            {bot.carryingObject && (
+                                                <span className="absolute -top-1 -right-1 text-[11px] animate-bounce">📦</span>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <div className="flex items-center space-x-2">
+                                                <h3 className="font-display font-bold text-base tracking-wide">{bot.name}</h3>
+                                                {isYielding && (
+                                                    <span className="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-400 border border-purple-500/30">
+                                                        Yielding
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <span className="font-mono text-[10px] text-slate-400">{bot.namespace}</span>
+                                        </div>
+                                    </div>
+
+                                    {/* Connection Pill */}
+                                    <div className="flex items-center space-x-1.5">
+                                        <span className={`w-2 h-2 rounded-full ${
+                                            isEstop ? 'bg-red-500 animate-ping' :
+                                            isOnline ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]' : 
+                                            bot.status === 'CONNECTING...' ? 'bg-amber-500 animate-pulse' : 'bg-slate-400'
+                                        }`}></span>
+                                        <span className={`font-mono text-[11px] font-bold ${
+                                            isEstop ? 'text-red-500' :
+                                            isOnline ? 'text-emerald-500' : 'text-slate-400'
+                                        }`}>
+                                            {bot.status}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {/* INDEPENDENT IP & PORT CONNECTION STRIP FOR EACH AMR */}
+                                <div 
+                                    className="flex items-center space-x-1.5 bg-slate-100/90 dark:bg-slate-900/90 p-1.5 px-2.5 rounded-xl border border-slate-200 dark:border-slate-800 my-2 text-xs font-mono shadow-inner"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    <span className="text-cyan-500 shrink-0">{Icons.Wifi}</span>
+                                    <input 
+                                        type="text" 
+                                        value={bot.ip} 
+                                        onChange={(e) => updateRobot(bot.id, { ip: e.target.value })} 
+                                        placeholder="localhost"
+                                        disabled={isOnline}
+                                        className="bg-transparent border-none outline-none w-28 text-slate-800 dark:text-slate-200 font-semibold text-[11px]"
+                                    />
+                                    <span className="text-slate-400">:</span>
+                                    <input 
+                                        type="text" 
+                                        value={bot.port} 
+                                        onChange={(e) => updateRobot(bot.id, { port: e.target.value })} 
+                                        placeholder="9090"
+                                        disabled={isOnline}
+                                        className="bg-transparent border-none outline-none w-10 text-slate-800 dark:text-slate-200 font-semibold text-[11px]"
+                                    />
+                                    <button
+                                        onClick={() => {
+                                            if (isOnline) disconnectBot(bot.id);
+                                            else connectBot(bot.id);
+                                        }}
+                                        className={`ml-auto px-2.5 py-1 rounded-lg font-bold text-[10px] tracking-wider transition-all active:scale-95 ${
+                                            isOnline 
+                                                ? 'bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30' 
+                                                : (bot.status === 'CONNECTING...' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30 animate-pulse' : 'bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white shadow-sm')
+                                        }`}
+                                    >
+                                        {isOnline ? 'Disconnect' : (bot.status === 'CONNECTING...' ? 'Connecting' : 'Connect')}
+                                    </button>
+                                </div>
+
+                                {/* Battery & Mode Metrics */}
+                                <div className="grid grid-cols-3 gap-2 py-2 border-y border-slate-100 dark:border-slate-800/80 my-2">
+                                    <div>
+                                        <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block mb-0.5">Battery</span>
+                                        <div className="flex items-center space-x-1.5 font-display font-bold text-sm">
+                                            <span className={bot.battery < 25 ? 'text-red-400' : 'text-emerald-400'}>
+                                                {bot.battery}%
+                                            </span>
+                                            {bot.isCharging && <span className="text-amber-400 animate-bounce">{Icons.Charging}</span>}
+                                        </div>
+                                        <div className="w-full bg-slate-200 dark:bg-slate-700/60 h-1 rounded-full mt-1 overflow-hidden">
+                                            <div 
+                                                className={`h-full rounded-full transition-all duration-500 ${bot.battery < 25 ? 'bg-red-500' : 'bg-emerald-500'}`}
+                                                style={{ width: `${bot.battery}%` }}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block mb-0.5">Nav State</span>
+                                        <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 inline-block text-slate-700 dark:text-slate-300">
+                                            {bot.mode}
+                                        </span>
+                                        <div className="text-[10px] text-cyan-400 font-semibold mt-0.5 truncate">
+                                            {bot.navStatus}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block mb-0.5">Pose & Vel</span>
+                                        <div className="font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                                            X:{bot.pose.x.toFixed(1)} Y:{bot.pose.y.toFixed(1)}
+                                        </div>
+                                        <span className="text-[10px] text-slate-400 block truncate">
+                                            {bot.linearSpeed} m/s
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {/* Active Task & Quick Actions */}
+                                <div className="flex items-center justify-between pt-1">
+                                    <div className="flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 truncate mr-2">
+                                        <span className="text-cyan-500">{Icons.Target}</span>
+                                        <span className="truncate font-medium">{bot.activeTask || 'Idle at dock'}</span>
+                                    </div>
+
+                                    <div className="flex items-center space-x-1 shrink-0">
+                                        {bot.navStatus === 'NAVIGATING' ? (
+                                            <button 
+                                                onClick={(e) => { e.stopPropagation(); cancelNavigation(bot.id); }}
+                                                className="px-2 py-1 text-[10px] font-bold rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 transition-colors"
+                                            >
+                                                Halt
+                                            </button>
+                                        ) : (
+                                            <button 
+                                                onClick={(e) => { 
+                                                    e.stopPropagation(); 
+                                                    const dock = PRESET_WAYPOINTS.find(w => w.assignedBot === bot.id) || PRESET_WAYPOINTS[0];
+                                                    dispatchGoal(bot.id, dock);
+                                                }}
+                                                className="px-2 py-1 text-[10px] font-bold rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition-colors flex items-center space-x-1"
+                                            >
+                                                <span>Dock</span>
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            );
+        };
+
+        // --- MULTI-ROBOT SLAM 2D CANVAS MAP ---
+        const FleetSlamMap = ({
+            robots,
+            activeBotId,
+            setActiveBotId,
+            mapData,
+            obstacles,
+            waypoints,
+            dispatchGoal,
+            robotFollow,
+            setRobotFollow,
+            theme,
+            proximityAlert,
+            trafficConflict
+        }) => {
+            const canvasRef = useRef(null);
+            const mapImageRef = useRef(null);
+            const [zoom, setZoom] = useState(25);
+            const [pan, setPan] = useState({ x: 0, y: 0 });
+            const [isDragging, setIsDragging] = useState(false);
+            const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+            const [pendingGoal, setPendingGoal] = useState(null);
+
+            const robotsRef = useRef(robots);
+            const activeBotIdRef = useRef(activeBotId);
+            const mapDataRef = useRef(mapData);
+            const waypointsRef = useRef(waypoints);
+            const themeRef = useRef(theme);
+            const zoomRef = useRef(zoom);
+            const panRef = useRef(pan);
+            const pendingGoalRef = useRef(pendingGoal);
+            const trafficConflictRef = useRef(trafficConflict);
+
+            useEffect(() => { robotsRef.current = robots; }, [robots]);
+            useEffect(() => { activeBotIdRef.current = activeBotId; }, [activeBotId]);
+            useEffect(() => { mapDataRef.current = mapData; }, [mapData]);
+            useEffect(() => { waypointsRef.current = waypoints; }, [waypoints]);
+            useEffect(() => { themeRef.current = theme; }, [theme]);
+            useEffect(() => { zoomRef.current = zoom; }, [zoom]);
+            useEffect(() => { panRef.current = pan; }, [pan]);
+            useEffect(() => { pendingGoalRef.current = pendingGoal; }, [pendingGoal]);
+            useEffect(() => { trafficConflictRef.current = trafficConflict; }, [trafficConflict]);
+
+            useEffect(() => {
+                if (robotFollow) {
+                    const activeBot = robots.find(b => b.id === activeBotId);
+                    if (activeBot) {
+                        setPan({
+                            x: -activeBot.pose.x * zoom,
+                            y: activeBot.pose.y * zoom
+                        });
+                    }
+                }
+            }, [robots, activeBotId, zoom, robotFollow]);
+
+            useEffect(() => {
+                if (!mapData) return;
+                const { info, data } = mapData;
+                const isDark = theme === 'dark';
+                
+                const mapCanvas = document.createElement('canvas');
+                mapCanvas.width = info.width;
+                mapCanvas.height = info.height;
+                const mapCtx = mapCanvas.getContext('2d');
+                const imgData = mapCtx.createImageData(info.width, info.height);
+                
+                for (let i = 0; i < data.length; i++) {
+                    const val = data[i];
+                    const idx = i * 4;
+                    if (val === 100) {
+                        imgData.data[idx] = isDark ? 90 : 50; 
+                        imgData.data[idx+1] = isDark ? 105 : 60; 
+                        imgData.data[idx+2] = isDark ? 130 : 70; 
+                        imgData.data[idx+3] = 255;
+                    } else if (val === 0) {
+                        imgData.data[idx] = isDark ? 25 : 230; 
+                        imgData.data[idx+1] = isDark ? 35 : 230; 
+                        imgData.data[idx+2] = isDark ? 50 : 230; 
+                        imgData.data[idx+3] = 255;
+                    } else {
+                        imgData.data[idx+3] = 0;
+                    }
+                }
+                mapCtx.putImageData(imgData, 0, 0);
+                
+                const flippedCanvas = document.createElement('canvas');
+                flippedCanvas.width = info.width;
+                flippedCanvas.height = info.height;
+                const flipCtx = flippedCanvas.getContext('2d');
+                flipCtx.translate(0, info.height);
+                flipCtx.scale(1, -1);
+                flipCtx.drawImage(mapCanvas, 0, 0);
+                
+                mapImageRef.current = flippedCanvas;
+            }, [mapData, theme]);
+
+            useEffect(() => {
+                const canvas = canvasRef.current;
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                let animId = null;
+
+                const render = () => {
+                    const w = canvas.width;
+                    const h = canvas.height;
+                    const isDark = themeRef.current === 'dark';
+                    const currentZoom = zoomRef.current;
+                    const currentPan = panRef.current;
+                    const currentRobots = robotsRef.current;
+                    const currentActiveId = activeBotIdRef.current;
+                    const currentWaypoints = waypointsRef.current;
+                    const currentMapData = mapDataRef.current;
+                    const currentPendingGoal = pendingGoalRef.current;
+                    const currentConflict = trafficConflictRef.current;
+
+                    ctx.clearRect(0, 0, w, h);
+
+                    const cx = w / 2 + currentPan.x;
+                    const cy = h / 2 + currentPan.y;
+
+                    // 1. Map / Grid
+                    if (currentMapData && mapImageRef.current) {
+                        const { info } = currentMapData;
+                        ctx.save();
+                        ctx.translate(cx, cy); 
+                        const mapWorldX = info.origin.position.x * currentZoom;
+                        const mapWorldY = -info.origin.position.y * currentZoom - (info.height * info.resolution * currentZoom);
+                        ctx.translate(mapWorldX, mapWorldY);
+                        const pixelScale = info.resolution * currentZoom;
+                        ctx.scale(pixelScale, pixelScale);
+                        ctx.drawImage(mapImageRef.current, 0, 0);
+                        ctx.restore();
+                    } else {
+                        ctx.save();
+                        ctx.translate(currentPan.x % 50, currentPan.y % 50);
+                        ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)';
+                        ctx.lineWidth = 1;
+                        for (let i = -50; i < w + 50; i += 50) { ctx.beginPath(); ctx.moveTo(i, -50); ctx.lineTo(i, h + 50); ctx.stroke(); }
+                        for (let i = -50; i < h + 50; i += 50) { ctx.beginPath(); ctx.moveTo(-50, i); ctx.lineTo(w + 50, i); ctx.stroke(); }
+                        ctx.restore();
+                    }
+
+                    // 2. Preset Stations
+                    currentWaypoints.forEach(wp => {
+                        const wx = cx + wp.x * currentZoom;
+                        const wy = cy - wp.y * currentZoom;
+
+                        ctx.save();
+                        if (wp.type === 'dock') {
+                            ctx.fillStyle = isDark ? 'rgba(59, 130, 246, 0.15)' : 'rgba(59, 130, 246, 0.1)';
+                            ctx.strokeStyle = 'rgba(59, 130, 246, 0.4)';
+                            ctx.lineWidth = 1.5;
+                            ctx.strokeRect(wx - 16, wy - 16, 32, 32);
+                            ctx.fillRect(wx - 16, wy - 16, 32, 32);
+                        } else if (wp.type === 'pickup') {
+                            ctx.beginPath();
+                            ctx.arc(wx, wy, 10, 0, Math.PI * 2);
+                            ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
+                            ctx.strokeStyle = '#10b981';
+                            ctx.lineWidth = 2;
+                            ctx.fill();
+                            ctx.stroke();
+                        } else {
+                            ctx.beginPath();
+                            ctx.arc(wx, wy, 8, 0, Math.PI * 2);
+                            ctx.fillStyle = isDark ? 'rgba(139, 92, 246, 0.2)' : 'rgba(139, 92, 246, 0.15)';
+                            ctx.strokeStyle = '#8b5cf6';
+                            ctx.lineWidth = 1.5;
+                            ctx.fill();
+                            ctx.stroke();
+                        }
+
+                        ctx.font = '600 10px JetBrains Mono, monospace';
+                        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(wp.name, wx, wy + 24);
+                        ctx.restore();
+                    });
+
+                    // 3. Spatiotemporal Conflict Ring
+                    if (currentConflict) {
+                        const fx = cx + currentConflict.location.x * currentZoom;
+                        const fy = cy - currentConflict.location.y * currentZoom;
+
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(fx, fy, 28, 0, Math.PI * 2);
+                        ctx.strokeStyle = 'rgba(168, 85, 247, 0.8)';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([4, 4]);
+                        ctx.stroke();
+                        ctx.fillStyle = 'rgba(168, 85, 247, 0.15)';
+                        ctx.fill();
+
+                        ctx.font = 'bold 9px Outfit, sans-serif';
+                        ctx.fillStyle = '#c084fc';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('SPATIOTEMPORAL CONFLICT', fx, fy - 32);
+                        ctx.restore();
+                    }
+
+                    // 4. Proximity Vectors
+                    for (let i = 0; i < currentRobots.length; i++) {
+                        for (let j = i + 1; j < currentRobots.length; j++) {
+                            const b1 = currentRobots[i];
+                            const b2 = currentRobots[j];
+                            const dist = Math.hypot(b1.pose.x - b2.pose.x, b1.pose.y - b2.pose.y);
+
+                            if (dist < 2.5) {
+                                const x1 = cx + b1.pose.x * currentZoom;
+                                const y1 = cy - b1.pose.y * currentZoom;
+                                const x2 = cx + b2.pose.x * currentZoom;
+                                const y2 = cy - b2.pose.y * currentZoom;
+
+                                ctx.save();
+                                ctx.beginPath();
+                                ctx.moveTo(x1, y1);
+                                ctx.lineTo(x2, y2);
+                                ctx.lineWidth = dist < 0.8 ? 2.5 : 1.5;
+                                ctx.strokeStyle = dist < 0.8 ? '#ef4444' : (dist < 1.4 ? '#f59e0b' : 'rgba(16, 185, 129, 0.4)');
+                                ctx.setLineDash([4, 4]);
+                                ctx.stroke();
+
+                                const midX = (x1 + x2) / 2;
+                                const midY = (y1 + y2) / 2;
+                                ctx.fillStyle = dist < 0.8 ? '#ef4444' : '#f59e0b';
+                                ctx.font = 'bold 9px JetBrains Mono, monospace';
+                                ctx.textAlign = 'center';
+                                ctx.fillText(`${dist.toFixed(1)}m`, midX, midY - 4);
+                                ctx.restore();
+                            }
+                        }
+                    }
+
+                    // 5. Robot Paths & Goals
+                    currentRobots.forEach(bot => {
+                        if (bot.path && bot.path.length > 0) {
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.strokeStyle = `${bot.themeColor}22`;
+                            ctx.lineWidth = 18;
+                            ctx.lineCap = 'round';
+                            ctx.lineJoin = 'round';
+                            bot.path.forEach((pt, idx) => {
+                                const px = cx + pt.x * currentZoom;
+                                const py = cy - pt.y * currentZoom;
+                                if (idx === 0) ctx.moveTo(px, py);
+                                else ctx.lineTo(px, py);
+                            });
+                            ctx.stroke();
+                            ctx.restore();
+
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.strokeStyle = bot.themeColor;
+                            ctx.lineWidth = bot.id === currentActiveId ? 3.5 : 2;
+                            ctx.lineCap = 'round';
+                            ctx.lineJoin = 'round';
+                            bot.path.forEach((pt, idx) => {
+                                const px = cx + pt.x * currentZoom;
+                                const py = cy - pt.y * currentZoom;
+                                if (idx === 0) ctx.moveTo(px, py);
+                                else ctx.lineTo(px, py);
+                            });
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+
+                        if (bot.goalPose) {
+                            const gx = cx + bot.goalPose.x * currentZoom;
+                            const gy = cy - bot.goalPose.y * currentZoom;
+                            const pulse = (Date.now() % 1400) / 1400;
+                            const pulseRadius = 6 + pulse * 14;
+
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.arc(gx, gy, pulseRadius, 0, Math.PI * 2);
+                            ctx.strokeStyle = bot.themeColor;
+                            ctx.globalAlpha = 1 - pulse;
+                            ctx.lineWidth = 2;
+                            ctx.stroke();
+
+                            ctx.globalAlpha = 1;
+                            ctx.beginPath();
+                            ctx.arc(gx, gy, 5, 0, Math.PI * 2);
+                            ctx.fillStyle = bot.themeColor;
+                            ctx.fill();
+                            ctx.strokeStyle = '#fff';
+                            ctx.lineWidth = 1.5;
+                            ctx.stroke();
+
+                            ctx.font = 'bold 9px Outfit, sans-serif';
+                            ctx.fillStyle = bot.themeColor;
+                            ctx.textAlign = 'center';
+                            ctx.fillText(`Target: ${bot.code}`, gx, gy - 12);
+                            ctx.restore();
+                        }
+                    });
+
+                    // 6. Pending Goal
+                    if (currentPendingGoal) {
+                        const gx = cx + currentPendingGoal.x * currentZoom;
+                        const gy = cy - currentPendingGoal.y * currentZoom;
+
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(gx, gy, 9, 0, Math.PI * 2);
+                        ctx.strokeStyle = '#38bdf8';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([4, 3]);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.moveTo(gx - 12, gy); ctx.lineTo(gx + 12, gy);
+                        ctx.moveTo(gx, gy - 12); ctx.lineTo(gx, gy + 12);
+                        ctx.strokeStyle = '#38bdf8';
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // 7. AMRs
+                    currentRobots.forEach(bot => {
+                        const rx = cx + bot.pose.x * currentZoom;
+                        const ry = cy - bot.pose.y * currentZoom;
+                        const isSelected = bot.id === currentActiveId;
+                        const isYielding = bot.spatiotemporalState === 'YIELDING';
+
+                        ctx.save();
+                        ctx.translate(rx, ry);
+
+                        if (isSelected) {
+                            ctx.beginPath();
+                            ctx.arc(0, 0, 26, 0, Math.PI * 2);
+                            ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)';
+                            ctx.strokeStyle = bot.themeColor;
+                            ctx.lineWidth = 1.5;
+                            ctx.setLineDash([3, 3]);
+                            ctx.stroke();
+                            ctx.setLineDash([]);
+                        }
+
+                        ctx.save();
+                        ctx.rotate(-bot.pose.theta);
+
+                        const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 75);
+                        gradient.addColorStop(0, `${bot.themeColor}33`);
+                        gradient.addColorStop(1, `${bot.themeColor}00`);
+                        ctx.fillStyle = gradient;
+                        ctx.beginPath();
+                        ctx.moveTo(0, 0);
+                        ctx.arc(0, 0, 75, -Math.PI / 3.2, Math.PI / 3.2);
+                        ctx.lineTo(0, 0);
+                        ctx.fill();
+
+                        ctx.strokeStyle = isSelected ? bot.themeColor : 'rgba(255, 255, 255, 0.4)';
+                        ctx.lineWidth = 1.5;
+                        ctx.setLineDash([3, 2]);
+                        const fpL = 0.5 * currentZoom;
+                        const fpW = 0.4 * currentZoom;
+                        ctx.strokeRect(-fpL / 2, -fpW / 2, fpL, fpW);
+                        ctx.setLineDash([]);
+
+                        ctx.fillStyle = bot.themeColor;
+                        if (isDark) {
+                            ctx.shadowBlur = 18;
+                            ctx.shadowColor = bot.themeColor;
+                        }
+                        ctx.beginPath();
+                        ctx.moveTo(14, 0);
+                        ctx.lineTo(-10, -9);
+                        ctx.lineTo(-5, 0);
+                        ctx.lineTo(-10, 9);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(14, 0);
+                        ctx.stroke();
+
+                        ctx.restore();
+
+                        if (bot.carryingObject) {
+                            ctx.fillStyle = '#f59e0b';
+                            ctx.fillRect(-6, -6, 12, 12);
+                            ctx.strokeStyle = '#fff';
+                            ctx.lineWidth = 1;
+                            ctx.strokeRect(-6, -6, 12, 12);
+                        }
+
+                        ctx.font = 'bold 11px Outfit, sans-serif';
+                        ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(bot.code, 0, -22);
+
+                        if (isYielding) {
+                            ctx.font = 'bold 9px JetBrains Mono, monospace';
+                            ctx.fillStyle = '#c084fc';
+                            ctx.fillText('[YIELDING]', 0, 34);
+                        } else {
+                            ctx.font = '500 9px JetBrains Mono, monospace';
+                            ctx.fillStyle = bot.battery < 25 ? '#f87171' : '#34d399';
+                            ctx.fillText(`${bot.battery}%`, 0, 24);
+                        }
+
+                        ctx.restore();
+                    });
+
+                    animId = requestAnimationFrame(render);
+                };
+
+                animId = requestAnimationFrame(render);
+                return () => { if (animId) cancelAnimationFrame(animId); };
+            }, []);
+
+            const handleWheel = (e) => {
+                e.preventDefault();
+                const zoomFactor = e.deltaY > 0 ? 0.9 : 1.1;
+                const newZoom = Math.min(Math.max(zoom * zoomFactor, 6), 120);
+
+                if (newZoom !== zoom) {
+                    const rect = canvasRef.current.getBoundingClientRect();
+                    const scaleX = canvasRef.current.width / rect.width;
+                    const scaleY = canvasRef.current.height / rect.height;
+                    const mx = (e.clientX - rect.left) * scaleX;
+                    const my = (e.clientY - rect.top) * scaleY;
+                    const w = canvasRef.current.width;
+                    const h = canvasRef.current.height;
+                    const cx = w / 2 + pan.x;
+                    const cy = h / 2 + pan.y;
+                    const worldX = (mx - cx) / zoom;
+                    const worldY = -(my - cy) / zoom;
+
+                    setZoom(newZoom);
+                    setPan({
+                        x: mx - w / 2 - worldX * newZoom,
+                        y: my - h / 2 + worldY * newZoom
+                    });
+                }
+            };
+
+            const handleMouseDown = (e) => {
+                setIsDragging(true);
+                setDragStart({ x: e.clientX - pan.x, y: e.clientY - pan.y });
+            };
+
+            const handleMouseMove = (e) => {
+                if (!isDragging) return;
+                if (robotFollow) setRobotFollow(false);
+                setPan({
+                    x: e.clientX - dragStart.x,
+                    y: e.clientY - dragStart.y
+                });
+            };
+
+            const handleMouseUp = (e) => {
+                if (!isDragging) return;
+                setIsDragging(false);
+
+                const dx = e.clientX - (dragStart.x + pan.x);
+                const dy = e.clientY - (dragStart.y + pan.y);
+                const dist = Math.hypot(dx, dy);
+
+                if (dist < 6) {
+                    const rect = canvasRef.current.getBoundingClientRect();
+                    const scaleX = canvasRef.current.width / rect.width;
+                    const scaleY = canvasRef.current.height / rect.height;
+                    const canvasX = (e.clientX - rect.left) * scaleX;
+                    const canvasY = (e.clientY - rect.top) * scaleY;
+
+                    const w = canvasRef.current.width;
+                    const h = canvasRef.current.height;
+                    const cx = w / 2 + pan.x;
+                    const cy = h / 2 + pan.y;
+
+                    const clickedWorldX = (canvasX - cx) / zoom;
+                    const clickedWorldY = -(canvasY - cy) / zoom;
+
+                    let clickedBot = null;
+                    robots.forEach(b => {
+                        const d = Math.hypot(b.pose.x - clickedWorldX, b.pose.y - clickedWorldY);
+                        if (d < 0.6) clickedBot = b;
+                    });
+
+                    if (clickedBot) {
+                        setActiveBotId(clickedBot.id);
+                        playClickSound();
+                    } else {
+                        setPendingGoal({ x: clickedWorldX, y: clickedWorldY });
+                        playClickSound();
+                        triggerHaptic();
+                    }
+                }
+            };
+
+            const fitWholeFleet = () => {
+                const xs = robots.map(b => b.pose.x);
+                const ys = robots.map(b => b.pose.y);
+                const minX = Math.min(...xs, -3);
+                const maxX = Math.max(...xs, 3);
+                const minY = Math.min(...ys, -3);
+                const maxY = Math.max(...ys, 3);
+
+                const midX = (minX + maxX) / 2;
+                const midY = (minY + maxY) / 2;
+                setZoom(22);
+                setPan({ x: -midX * 22, y: midY * 22 });
+                playClickSound();
+            };
+
+            const activeBot = robots.find(b => b.id === activeBotId) || robots[0];
+
+            return (
+                <div className="glass-panel h-full flex flex-col overflow-hidden relative group p-2 border border-slate-200/80 dark:border-slate-800">
+                    <div className="absolute top-5 left-5 z-20 flex items-center bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl rounded-2xl border border-white/50 dark:border-slate-700/60 p-2.5 px-4 shadow-xl pointer-events-none">
+                        <div className="flex items-center space-x-2 mr-3">
+                            <span 
+                                className="w-2.5 h-2.5 rounded-full animate-ping"
+                                style={{ backgroundColor: activeBot.themeColor }}
+                            />
+                            <h2 className="font-display text-sm font-bold tracking-widest uppercase text-slate-800 dark:text-white">
+                                FLEET SLAM MAP
+                            </h2>
+                        </div>
+                        <span 
+                            className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full border shadow-sm"
+                            style={{ 
+                                backgroundColor: `${activeBot.themeColor}22`, 
+                                color: activeBot.themeColor,
+                                borderColor: `${activeBot.themeColor}55`
+                            }}
+                        >
+                            Focused: {activeBot.code}
+                        </span>
+                    </div>
+
+                    <div className="absolute top-5 right-5 z-20 flex flex-col space-y-2">
+                        <button 
+                            onClick={() => { setZoom(z => Math.min(z * 1.25, 120)); playClickSound(); }} 
+                            className="w-10 h-10 rounded-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-white/50 dark:border-slate-700/60 flex items-center justify-center shadow-lg font-bold text-lg"
+                        >
+                            +
+                        </button>
+                        <button 
+                            onClick={() => { setZoom(z => Math.max(z * 0.8, 6)); playClickSound(); }} 
+                            className="w-10 h-10 rounded-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-white/50 dark:border-slate-700/60 flex items-center justify-center shadow-lg font-bold text-lg"
+                        >
+                            -
+                        </button>
+                        <button 
+                            onClick={fitWholeFleet} 
+                            className="w-10 h-10 rounded-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-white/50 dark:border-slate-700/60 flex items-center justify-center shadow-lg font-bold text-xs font-mono text-cyan-400"
+                        >
+                            ALL
+                        </button>
+                        <button 
+                            onClick={() => { setRobotFollow(!robotFollow); playClickSound(); }} 
+                            className={`w-10 h-10 rounded-xl backdrop-blur-xl border flex items-center justify-center shadow-lg transition-colors font-bold text-xs ${
+                                robotFollow ? 'bg-cyan-500 text-white border-cyan-400 shadow-cyan-500/30' : 'bg-white/80 dark:bg-slate-900/80 border-white/50 dark:border-slate-700/60 text-slate-400'
+                            }`}
+                        >
+                            {Icons.Target}
+                        </button>
+                    </div>
+
+                    <div className="w-full h-full rounded-2xl overflow-hidden relative bg-slate-100/50 dark:bg-slate-950/60">
+                        <div className="absolute bottom-5 left-5 z-20 w-64 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl rounded-2xl border border-white/50 dark:border-slate-700/60 p-3.5 shadow-xl pointer-events-none">
+                            <div className="flex justify-between items-center mb-2 pb-1.5 border-b border-slate-200/60 dark:border-slate-800">
+                                <span className="font-display text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                    {activeBot.name} Telemetry
+                                </span>
+                                <span className="font-mono text-[10px] text-cyan-400 font-bold">LOCALIZATION</span>
+                            </div>
+                            <div className="grid grid-cols-3 gap-2 font-mono text-xs">
+                                <div>
+                                    <span className="text-[10px] text-slate-400 block">X</span>
+                                    <span className="font-bold">{activeBot.pose.x.toFixed(2)}m</span>
+                                </div>
+                                <div>
+                                    <span className="text-[10px] text-slate-400 block">Y</span>
+                                    <span className="font-bold">{activeBot.pose.y.toFixed(2)}m</span>
+                                </div>
+                                <div>
+                                    <span className="text-[10px] text-slate-400 block">Heading</span>
+                                    <span className="font-bold">{(activeBot.pose.theta * 180 / Math.PI).toFixed(0)}°</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className={`absolute inset-0 ${document.documentElement.classList.contains('dark') ? 'grid-bg-dark' : 'grid-bg-light'} opacity-75 z-0`}></div>
+
+                        <canvas 
+                            ref={canvasRef} 
+                            width={1100} 
+                            height={750} 
+                            className="w-full h-full object-cover cursor-crosshair relative z-10"
+                            onWheel={handleWheel}
+                            onMouseDown={handleMouseDown}
+                            onMouseMove={handleMouseMove}
+                            onMouseUp={handleMouseUp}
+                            onMouseLeave={() => setIsDragging(false)}
+                        />
+
+                        {pendingGoal && (
+                            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl p-6 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 z-50 flex flex-col items-center w-84 max-w-sm">
+                                <div 
+                                    className="w-12 h-12 rounded-2xl flex items-center justify-center text-white mb-3 shadow-lg"
+                                    style={{ backgroundColor: activeBot.themeColor }}
+                                >
+                                    {Icons.Waypoint}
+                                </div>
+                                <h3 className="font-display font-bold text-lg text-slate-800 dark:text-white mb-1">
+                                    Dispatch {activeBot.code}
+                                </h3>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 text-center mb-5 leading-relaxed">
+                                    Navigate <span className="font-bold text-slate-700 dark:text-slate-200">{activeBot.name}</span> to:<br/>
+                                    <span className="font-mono text-xs font-semibold px-2 py-0.5 mt-1 inline-block rounded bg-slate-100 dark:bg-slate-800" style={{ color: activeBot.themeColor }}>
+                                        X: {pendingGoal.x.toFixed(2)}m, Y: {pendingGoal.y.toFixed(2)}m
+                                    </span>
+                                </p>
+                                <div className="flex space-x-3 w-full">
+                                    <button 
+                                        onClick={() => { setPendingGoal(null); playClickSound(); }}
+                                        className="flex-1 py-2.5 rounded-xl font-semibold text-xs text-slate-600 dark:text-slate-300 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button 
+                                        onClick={() => {
+                                            dispatchGoal(activeBot.id, pendingGoal);
+                                            setPendingGoal(null);
+                                        }}
+                                        className="flex-1 py-2.5 rounded-xl font-semibold text-xs text-white shadow-lg transition-all active:scale-95"
+                                        style={{ backgroundColor: activeBot.themeColor }}
+                                    >
+                                        Dispatch Goal
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // --- DEDICATED CONTROL PANEL (TELEOP & NAV) ---
+        const FleetControlPanel = ({
+            activeRobot,
+            updateRobot,
+            sendManualCommand,
+            dispatchGoal,
+            cancelNavigation,
+            waypoints
+        }) => {
+            const isAuto = activeRobot.mode === 'AUTONOMOUS';
+            const [selectedWaypoint, setSelectedWaypoint] = useState(waypoints[0].id);
+
+            useEffect(() => {
+                if (isAuto) return;
+
+                const handleKeyDown = (e) => {
+                    if (e.repeat) return;
+                    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+
+                    switch (e.key.toLowerCase()) {
+                        case 'w':
+                        case 'arrowup':
+                            sendManualCommand('MOVE_FORWARD');
+                            break;
+                        case 's':
+                        case 'arrowdown':
+                            sendManualCommand('BACKWARD');
+                            break;
+                        case 'a':
+                        case 'arrowleft':
+                            sendManualCommand('TURN_LEFT');
+                            break;
+                        case 'd':
+                        case 'arrowright':
+                            sendManualCommand('TURN_RIGHT');
+                            break;
+                        case ' ':
+                            e.preventDefault();
+                            sendManualCommand('STOP');
+                            break;
+                    }
+                };
+
+                const handleKeyUp = (e) => {
+                    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+                    switch (e.key.toLowerCase()) {
+                        case 'w':
+                        case 'arrowup':
+                        case 's':
+                        case 'arrowdown':
+                        case 'a':
+                        case 'arrowleft':
+                        case 'd':
+                        case 'arrowright':
+                            sendManualCommand('STOP');
+                            break;
+                    }
+                };
+
+                window.addEventListener('keydown', handleKeyDown);
+                window.addEventListener('keyup', handleKeyUp);
+                return () => {
+                    window.removeEventListener('keydown', handleKeyDown);
+                    window.removeEventListener('keyup', handleKeyUp);
+                };
+            }, [sendManualCommand, isAuto]);
+
+            const distToGoal = activeRobot.goalPose ? Math.hypot(
+                activeRobot.goalPose.x - activeRobot.pose.x,
+                activeRobot.goalPose.y - activeRobot.pose.y
+            ).toFixed(2) : '0.00';
+
+            return (
+                <div className="glass-panel p-5 flex flex-col h-full relative overflow-hidden border border-slate-200/80 dark:border-slate-800">
+                    <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center space-x-2">
+                            <span 
+                                className="w-3 h-3 rounded-full"
+                                style={{ backgroundColor: activeRobot.themeColor }}
+                            />
+                            <h2 className="font-display text-lg font-bold tracking-wide">
+                                {activeRobot.code} Control
+                            </h2>
+                        </div>
+                        <span className="font-mono text-xs text-slate-400">
+                            {activeRobot.name}
+                        </span>
+                    </div>
+
+                    <div className="relative mb-5 w-full h-11 bg-slate-200/60 dark:bg-slate-900/60 rounded-xl p-1 flex border border-slate-300/50 dark:border-slate-800 shrink-0">
+                        <div 
+                            className="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-lg transition-all duration-300 ease-out shadow-md"
+                            style={{ 
+                                left: isAuto ? 'calc(50% + 2px)' : '4px', 
+                                backgroundColor: isAuto ? activeRobot.themeColor : '#3b82f6' 
+                            }}
+                        />
+                        <button 
+                            onClick={() => {
+                                updateRobot(activeRobot.id, { mode: 'MANUAL' });
+                                cancelNavigation(activeRobot.id);
+                                playClickSound();
+                            }} 
+                            className={`flex-1 relative z-10 flex items-center justify-center font-display font-bold text-xs tracking-wider uppercase transition-colors ${
+                                !isAuto ? 'text-white' : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
+                            }`}
+                        >
+                            Manual Teleop
+                        </button>
+                        <button 
+                            onClick={() => {
+                                updateRobot(activeRobot.id, { mode: 'AUTONOMOUS' });
+                                playClickSound();
+                            }} 
+                            className={`flex-1 relative z-10 flex items-center justify-center font-display font-bold text-xs tracking-wider uppercase transition-colors ${
+                                isAuto ? 'text-white' : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
+                            }`}
+                        >
+                            Autonomous Nav
+                        </button>
+                    </div>
+
+                    {isAuto ? (
+                        <div className="flex-1 flex flex-col justify-between space-y-4">
+                            <div className="p-3.5 rounded-2xl bg-slate-100/60 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/50">
+                                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block mb-1">
+                                    Navigation & Traffic Status
+                                </span>
+                                <div className={`py-1.5 px-3 rounded-xl font-display font-bold text-xs tracking-wider text-center border ${
+                                    activeRobot.spatiotemporalState === 'YIELDING' ? 'bg-purple-500/20 text-purple-400 border-purple-500/40 animate-pulse' :
+                                    activeRobot.navStatus === 'NAVIGATING' ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30' :
+                                    activeRobot.navStatus === 'REACHED' ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' :
+                                    'bg-slate-500/10 text-slate-400 border-slate-500/20'
+                                }`}>
+                                    {activeRobot.spatiotemporalState === 'YIELDING' ? 'YIELDING TO CROSSING AMR' : activeRobot.navStatus}
+                                </div>
+                            </div>
+
+                            <div className="p-3.5 rounded-2xl bg-slate-100/60 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/50">
+                                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block mb-1">Distance to Target</span>
+                                <div className="flex items-baseline space-x-2">
+                                    <span className="font-display text-3xl font-extrabold text-cyan-400">{distToGoal}</span>
+                                    <span className="text-xs font-semibold text-slate-400">meters</span>
+                                </div>
+                            </div>
+
+                            <div className="p-3.5 rounded-2xl bg-slate-100/60 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/50">
+                                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block mb-2">Preset Waypoint Dispatch</span>
+                                <div className="flex space-x-2">
+                                    <select 
+                                        value={selectedWaypoint}
+                                        onChange={(e) => setSelectedWaypoint(e.target.value)}
+                                        className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none"
+                                    >
+                                        {waypoints.map(wp => (
+                                            <option key={wp.id} value={wp.id}>
+                                                {wp.name} ({wp.x}, {wp.y})
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <button
+                                        onClick={() => {
+                                            const wp = waypoints.find(w => w.id === selectedWaypoint);
+                                            if (wp) dispatchGoal(activeRobot.id, wp);
+                                        }}
+                                        className="px-3 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-display font-bold text-xs rounded-xl shadow-md transition-all active:scale-95"
+                                    >
+                                        Go
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="flex space-x-2 pt-2">
+                                <button
+                                    onClick={() => cancelNavigation(activeRobot.id)}
+                                    className="flex-1 py-2.5 rounded-xl font-display font-bold text-xs tracking-wider uppercase bg-transparent hover:bg-red-500/10 text-red-500 border border-red-500/30 hover:border-red-500/60 transition-all flex items-center justify-center space-x-1.5"
+                                >
+                                    <span>Halt Nav</span>
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        const dock = waypoints.find(w => w.assignedBot === activeRobot.id) || waypoints[0];
+                                        dispatchGoal(activeRobot.id, dock);
+                                    }}
+                                    className="flex-1 py-2.5 rounded-xl font-display font-bold text-xs tracking-wider uppercase bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition-all"
+                                >
+                                    Return to Dock
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="flex-1 flex flex-col items-center justify-center">
+                            <div className="grid grid-cols-3 gap-3 p-4 rounded-3xl bg-slate-100/50 dark:bg-slate-900/40 border border-slate-200/50 dark:border-slate-800 mb-4">
+                                <div />
+                                <button 
+                                    onMouseDown={() => sendManualCommand('MOVE_FORWARD')} 
+                                    onMouseUp={() => sendManualCommand('STOP')} 
+                                    onMouseLeave={() => sendManualCommand('STOP')}
+                                    onTouchStart={(e) => { e.preventDefault(); sendManualCommand('MOVE_FORWARD'); }} 
+                                    onTouchEnd={(e) => { e.preventDefault(); sendManualCommand('STOP'); }}
+                                    className={`btn-control w-14 h-14 rounded-2xl flex items-center justify-center transition-colors ${
+                                        activeRobot.activeCommand === 'MOVE_FORWARD' ? 'active-press' : 'bg-white dark:bg-slate-800 text-slate-500 hover:text-cyan-400'
+                                    }`}
+                                >
+                                    {Icons.ArrowUp}
+                                    <span className="absolute bottom-1 text-[8px] font-mono font-bold opacity-40">W</span>
+                                </button>
+                                <div />
+
+                                <button 
+                                    onMouseDown={() => sendManualCommand('TURN_LEFT')} 
+                                    onMouseUp={() => sendManualCommand('STOP')} 
+                                    onMouseLeave={() => sendManualCommand('STOP')}
+                                    onTouchStart={(e) => { e.preventDefault(); sendManualCommand('TURN_LEFT'); }} 
+                                    onTouchEnd={(e) => { e.preventDefault(); sendManualCommand('STOP'); }}
+                                    className={`btn-control w-14 h-14 rounded-2xl flex items-center justify-center transition-colors ${
+                                        activeRobot.activeCommand === 'TURN_LEFT' ? 'active-press' : 'bg-white dark:bg-slate-800 text-slate-500 hover:text-cyan-400'
+                                    }`}
+                                >
+                                    {Icons.ArrowLeft}
+                                    <span className="absolute bottom-1 text-[8px] font-mono font-bold opacity-40">A</span>
+                                </button>
+                                
+                                <button 
+                                    onMouseDown={() => sendManualCommand('STOP')}
+                                    onTouchStart={(e) => { e.preventDefault(); sendManualCommand('STOP'); }}
+                                    className="btn-control w-14 h-14 rounded-full flex items-center justify-center bg-red-50 dark:bg-red-500/10 text-red-500 border border-red-200 dark:border-red-500/30 hover:bg-red-100"
+                                >
+                                    <div className="w-5 h-5 rounded-sm bg-current"></div>
+                                    <span className="absolute -bottom-4 text-[8px] font-mono font-bold opacity-40 text-slate-400">SPC</span>
+                                </button>
+
+                                <button 
+                                    onMouseDown={() => sendManualCommand('TURN_RIGHT')} 
+                                    onMouseUp={() => sendManualCommand('STOP')} 
+                                    onMouseLeave={() => sendManualCommand('STOP')}
+                                    onTouchStart={(e) => { e.preventDefault(); sendManualCommand('TURN_RIGHT'); }} 
+                                    onTouchEnd={(e) => { e.preventDefault(); sendManualCommand('STOP'); }}
+                                    className={`btn-control w-14 h-14 rounded-2xl flex items-center justify-center transition-colors ${
+                                        activeRobot.activeCommand === 'TURN_RIGHT' ? 'active-press' : 'bg-white dark:bg-slate-800 text-slate-500 hover:text-cyan-400'
+                                    }`}
+                                >
+                                    {Icons.ArrowRight}
+                                    <span className="absolute bottom-1 text-[8px] font-mono font-bold opacity-40">D</span>
+                                </button>
+                                <div />
+
+                                <button 
+                                    onMouseDown={() => sendManualCommand('BACKWARD')} 
+                                    onMouseUp={() => sendManualCommand('STOP')} 
+                                    onMouseLeave={() => sendManualCommand('STOP')}
+                                    onTouchStart={(e) => { e.preventDefault(); sendManualCommand('BACKWARD'); }} 
+                                    onTouchEnd={(e) => { e.preventDefault(); sendManualCommand('STOP'); }}
+                                    className={`btn-control w-14 h-14 rounded-2xl flex items-center justify-center transition-colors ${
+                                        activeRobot.activeCommand === 'BACKWARD' ? 'active-press' : 'bg-white dark:bg-slate-800 text-slate-500 hover:text-cyan-400'
+                                    }`}
+                                >
+                                    {Icons.ArrowDown}
+                                    <span className="absolute bottom-1 text-[8px] font-mono font-bold opacity-40">S</span>
+                                </button>
+                                <div />
+                            </div>
+
+                            <div className="w-full space-y-2 px-2">
+                                <div className="flex justify-between items-center text-[11px] font-mono">
+                                    <span className="text-slate-400">Max Speed Limit</span>
+                                    <span className="font-bold text-cyan-400">{activeRobot.linearSpeedSetting} m/s</span>
+                                </div>
+                                <input 
+                                    type="range" 
+                                    min="0.1" 
+                                    max="1.2" 
+                                    step="0.05"
+                                    value={activeRobot.linearSpeedSetting}
+                                    onChange={(e) => updateRobot(activeRobot.id, { linearSpeedSetting: parseFloat(e.target.value) })}
+                                    className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-500"
+                                />
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // --- FLEET MISSION QUEUE & DISPATCHER PANEL ---
+        const FleetMissionDispatcher = ({ missions, robots, waypoints, recallAllToDock, openTaskModal }) => {
+            return (
+                <div className="glass-panel p-5 flex flex-col h-full border border-slate-200/80 dark:border-slate-800">
+                    <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center space-x-2">
+                            <span className="text-purple-400">{Icons.Route}</span>
+                            <h2 className="font-display text-lg font-bold tracking-wide">Mission Queue</h2>
+                        </div>
+                        <div className="flex space-x-2">
+                            <button
+                                onClick={openTaskModal}
+                                className="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-semibold font-display tracking-wider transition-all"
+                            >
+                                + Add Task
+                            </button>
+                            <button
+                                onClick={recallAllToDock}
+                                className="px-2.5 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-400 border border-purple-500/30 text-xs font-semibold font-display tracking-wider transition-all"
+                            >
+                                Dock All
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
+                        {missions.length === 0 ? (
+                            <div className="text-center py-8 text-xs text-slate-400 italic">No active missions in queue. Click "+ Add Task" to dispatch.</div>
+                        ) : (
+                            missions.map((msn) => {
+                                const assigned = robots.find(b => b.id === msn.robotId) || robots[0];
+                                return (
+                                    <div 
+                                        key={msn.id}
+                                        className="p-3 rounded-2xl bg-slate-100/60 dark:bg-slate-900/40 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3"
+                                    >
+                                        <div className="flex items-center space-x-3">
+                                            <div 
+                                                className="w-2.5 h-10 rounded-full"
+                                                style={{ backgroundColor: assigned.themeColor }}
+                                            />
+                                            <div>
+                                                <div className="flex items-center space-x-2">
+                                                    <span className="font-display font-bold text-xs text-slate-800 dark:text-slate-200">{msn.title}</span>
+                                                    <span className="font-mono text-[9px] px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-800 text-slate-500">
+                                                        {msn.id}
+                                                    </span>
+                                                    {msn.priority > 1 && (
+                                                        <span className="text-[9px] px-1.5 py-0.2 rounded bg-red-500/20 text-red-400 font-bold">
+                                                            PRIO {msn.priority}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="text-[10px] text-slate-400 mt-0.5">
+                                                    Assigned to <span className="font-semibold text-slate-300">{assigned.code}</span> • {msn.pickupName} → {msn.dropoffName}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-center space-x-3">
+                                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-lg border ${
+                                                msn.status === 'COMPLETED' ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' :
+                                                msn.status === 'IN_PROGRESS' ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30 animate-pulse' :
+                                                'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                                            }`}>
+                                                {msn.phase || msn.status}
+                                            </span>
+                                        </div>
+                                    </div>
+                                );
+                            })
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // --- NEW PICK & DROP TASK ALLOCATION MODAL (HUNGARIAN DISPATCH) ---
+        const PickDropTaskModal = ({ isOpen, onClose, waypoints, robots, allocateAndDispatchTask }) => {
+            if (!isOpen) return null;
+
+            const [taskName, setTaskName] = useState('Heavy Cargo Pallet #12');
+            const [pickupId, setPickupId] = useState('bay_a');
+            const [dropoffId, setDropoffId] = useState('assembly');
+            const [priority, setPriority] = useState(2);
+
+            const pickupWp = waypoints.find(w => w.id === pickupId) || waypoints[3];
+            const dropoffWp = waypoints.find(w => w.id === dropoffId) || waypoints[5];
+
+            const liveCostMatrix = useMemo(() => {
+                const spec = {
+                    title: taskName,
+                    pickup: pickupWp,
+                    dropoff: dropoffWp,
+                    priority
+                };
+                return robots.map(b => ({
+                    bot: b,
+                    ...computeTaskCost(b, spec)
+                })).sort((a, b) => a.totalCost - b.totalCost);
+            }, [robots, taskName, pickupWp, dropoffWp, priority]);
+
+            const bestCandidate = liveCostMatrix[0];
+
+            const handleSubmit = () => {
+                allocateAndDispatchTask({
+                    title: taskName,
+                    pickup: pickupWp,
+                    dropoff: dropoffWp,
+                    priority
+                });
+                onClose();
+            };
+
+            return (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+                    <div className="glass-panel p-6 w-full max-w-xl max-h-[90vh] overflow-y-auto border border-slate-700 shadow-2xl relative">
+                        <div className="flex justify-between items-center mb-5 pb-3 border-b border-slate-700">
+                            <div className="flex items-center space-x-2.5">
+                                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-md">
+                                    {Icons.Box}
+                                </div>
+                                <div>
+                                    <h3 className="font-display font-bold text-lg text-slate-100">Create Pick & Drop Task</h3>
+                                    <p className="text-xs text-slate-400">Hungarian Algorithm task allocation & Spatiotemporal reservation</p>
+                                </div>
+                            </div>
+                            <button onClick={onClose} className="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+                        </div>
+
+                        <div className="space-y-4 text-xs">
+                            <div>
+                                <label className="block text-slate-300 font-semibold mb-1">Payload / Object Description</label>
+                                <input 
+                                    type="text" 
+                                    value={taskName}
+                                    onChange={(e) => setTaskName(e.target.value)}
+                                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 outline-none focus:border-cyan-500"
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block text-slate-300 font-semibold mb-1">Pickup Station</label>
+                                    <select 
+                                        value={pickupId}
+                                        onChange={(e) => setPickupId(e.target.value)}
+                                        className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 outline-none"
+                                    >
+                                        {waypoints.map(w => (
+                                            <option key={w.id} value={w.id}>{w.name} ({w.x}, {w.y})</option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label className="block text-slate-300 font-semibold mb-1">Dropoff Destination</label>
+                                    <select 
+                                        value={dropoffId}
+                                        onChange={(e) => setDropoffId(e.target.value)}
+                                        className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 outline-none"
+                                    >
+                                        {waypoints.map(w => (
+                                            <option key={w.id} value={w.id}>{w.name} ({w.x}, {w.y})</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-slate-300 font-semibold mb-1">Task Priority Level</label>
+                                <div className="grid grid-cols-3 gap-2">
+                                    {[
+                                        { level: 1, label: 'Normal (P1)', desc: 'Standard speed' },
+                                        { level: 2, label: 'High (P2)', desc: 'Right-of-way' },
+                                        { level: 3, label: 'Critical (P3)', desc: 'Immediate preemption' }
+                                    ].map(item => (
+                                        <button
+                                            key={item.level}
+                                            type="button"
+                                            onClick={() => setPriority(item.level)}
+                                            className={`p-2.5 rounded-xl border text-left transition-all ${
+                                                priority === item.level 
+                                                    ? 'bg-cyan-500/20 border-cyan-500 text-cyan-300 font-bold shadow-md' 
+                                                    : 'bg-slate-900/60 border-slate-700 text-slate-400 hover:border-slate-600'
+                                            }`}
+                                        >
+                                            <div className="font-semibold text-xs">{item.label}</div>
+                                            <div className="text-[10px] opacity-75">{item.desc}</div>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-700/80 mt-4">
+                                <div className="flex justify-between items-center mb-2">
+                                    <span className="font-display font-bold text-slate-200">Hungarian Algorithm Optimal Ranking</span>
+                                    <span className="font-mono text-[10px] text-emerald-400 font-semibold">Min-Cost Optimal</span>
+                                </div>
+
+                                <div className="space-y-2">
+                                    {liveCostMatrix.map((item, idx) => (
+                                        <div 
+                                            key={item.bot.id}
+                                            className={`p-2.5 rounded-xl border flex items-center justify-between ${
+                                                idx === 0 
+                                                    ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' 
+                                                    : 'bg-slate-800/40 border-slate-700/50 text-slate-400'
+                                            }`}
+                                        >
+                                            <div className="flex items-center space-x-2">
+                                                <span 
+                                                    className="w-3 h-3 rounded-full"
+                                                    style={{ backgroundColor: item.bot.themeColor }}
+                                                />
+                                                <span className="font-bold">{item.bot.code} ({item.bot.name})</span>
+                                                {idx === 0 && (
+                                                    <span className="px-1.5 py-0.2 rounded bg-emerald-500 text-slate-900 font-extrabold text-[9px]">
+                                                        SELECTED
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            <div className="font-mono text-[11px] flex items-center space-x-3">
+                                                <span>Dist: {item.dist}m</span>
+                                                <span>Batt: {item.bot.battery}%</span>
+                                                <span className="font-bold">Total Cost: {item.totalCost}</span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <p className="text-[10px] text-slate-400 mt-2 italic">
+                                    * {bestCandidate.bot.code} is allocated by Hungarian matching due to lowest composite cost score ({bestCandidate.totalCost}).
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex space-x-3 mt-6">
+                            <button
+                                onClick={onClose}
+                                className="flex-1 py-2.5 rounded-xl font-semibold text-xs text-slate-400 bg-slate-800 hover:bg-slate-700 transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleSubmit}
+                                className="flex-1 py-2.5 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white font-display font-bold text-xs rounded-xl shadow-lg shadow-emerald-500/25 transition-all"
+                            >
+                                Dispatch via Hungarian Algo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- FILTERABLE LOG TERMINAL ---
+        const FleetLogTerminal = ({ logs, robots }) => {
+            const [selectedFilter, setSelectedFilter] = useState('ALL');
+            const endRef = useRef(null);
+
+            const filteredLogs = logs.filter(log => {
+                if (selectedFilter === 'ALL') return true;
+                return log.botCode === selectedFilter;
+            });
+
+            const getLevelClass = (level) => {
+                switch(level) {
+                    case 2: return 'text-cyan-400';
+                    case 4: return 'text-amber-400';
+                    case 8: return 'text-red-400 font-semibold';
+                    case 16: return 'text-red-500 font-extrabold animate-pulse';
+                    default: return 'text-slate-400';
+                }
+            };
+
+            const getLevelName = (level) => {
+                switch(level) {
+                    case 2: return '[INFO]';
+                    case 4: return '[WARN]';
+                    case 8: return '[ERR]';
+                    case 16: return '[FATAL]';
+                    default: return '[DBG]';
+                }
+            };
+
+            return (
+                <div className="glass-panel w-full h-48 flex flex-col overflow-hidden relative mx-5 mt-4 border border-slate-200/80 dark:border-slate-800">
+                    <div className="h-9 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between px-4 z-10 shrink-0">
+                        <div className="flex items-center space-x-3">
+                            <span className="font-mono text-xs text-slate-400">fleet-rosout@cluster:/logs $</span>
+                            <div className="flex space-x-1">
+                                {['ALL', 'FLEET', 'AMR-01', 'AMR-02', 'AMR-03'].map(code => (
+                                    <button
+                                        key={code}
+                                        onClick={() => setSelectedFilter(code)}
+                                        className={`px-2 py-0.5 rounded font-mono text-[10px] transition-colors ${
+                                            selectedFilter === code 
+                                                ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 font-bold' 
+                                                : 'text-slate-500 hover:text-slate-300'
+                                        }`}
+                                    >
+                                        {code}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <span className="font-mono text-[10px] text-slate-500">
+                            {filteredLogs.length} entries
+                        </span>
+                    </div>
+
+                    <div className="flex-1 bg-[#090d16] font-mono text-[11px] p-3 overflow-y-auto leading-relaxed">
+                        {filteredLogs.length === 0 ? (
+                            <span className="text-slate-600 italic">No stream events for filter: {selectedFilter}</span>
+                        ) : (
+                            filteredLogs.map(log => (
+                                <div key={log.id} className="flex items-start space-x-2 py-0.5 border-b border-white/[0.02]">
+                                    <span className="text-slate-500 shrink-0">[{log.time.toLocaleTimeString()}]</span>
+                                    <span className={`${getLevelClass(log.level)} shrink-0 w-12`}>{getLevelName(log.level)}</span>
+                                    <span className="text-purple-400 font-semibold shrink-0">[{log.botCode}]:</span>
+                                    <span className="text-slate-300 break-words">{log.msg}</span>
+                                </div>
+                            ))
+                        )}
+                        <div ref={endRef} />
+                    </div>
+                </div>
+            );
+        };
+
+        // --- ROOT APPLICATION COMPONENT ---
+        const App = () => {
+            const [theme, setTheme] = useState(() => localStorage.getItem('amr-theme') || 'dark');
+            useEffect(() => {
+                if (theme === 'dark') document.documentElement.classList.add('dark');
+                else document.documentElement.classList.remove('dark');
+                localStorage.setItem('amr-theme', theme);
+            }, [theme]);
+
+            const toggleTheme = () => setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+
+            const {
+                robots,
+                activeBotId,
+                setActiveBotId,
+                activeRobot,
+                updateRobot,
+                simulationMode,
+                setSimulationMode,
+                connectBot,
+                disconnectBot,
+                connectAll,
+                disconnectAll,
+                dispatchGoal,
+                cancelNavigation,
+                sendManualCommand,
+                recallAllToDock,
+                emergencyStopAll,
+                mapData,
+                obstacles,
+                logs,
+                missions,
+                robotFollow,
+                setRobotFollow,
+                proximityAlert,
+                trafficConflict,
+                soundEnabled,
+                setSoundEnabled,
+                allocateAndDispatchTask,
+                isTaskModalOpen,
+                setIsTaskModalOpen
+            } = useFleetBackend();
+
+            return (
+                <div className="flex flex-col w-full min-h-screen pb-6">
+                    {/* Top Fleet Header */}
+                    <FleetTopBar 
+                        theme={theme}
+                        toggleTheme={toggleTheme}
+                        robots={robots}
+                        activeBotId={activeBotId}
+                        setActiveBotId={setActiveBotId}
+                        connectAll={connectAll}
+                        disconnectAll={disconnectAll}
+                        simulationMode={simulationMode}
+                        setSimulationMode={setSimulationMode}
+                        emergencyStopAll={emergencyStopAll}
+                        soundEnabled={soundEnabled}
+                        setSoundEnabled={setSoundEnabled}
+                        proximityAlert={proximityAlert}
+                        trafficConflict={trafficConflict}
+                        openTaskModal={() => setIsTaskModalOpen(true)}
+                    />
+
+                    {/* Fleet Overview Cards with Dedicated IP Connection for each AMR */}
+                    <FleetStatusCards 
+                        robots={robots}
+                        activeBotId={activeBotId}
+                        setActiveBotId={setActiveBotId}
+                        dispatchGoal={dispatchGoal}
+                        cancelNavigation={cancelNavigation}
+                        connectBot={connectBot}
+                        disconnectBot={disconnectBot}
+                        updateRobot={updateRobot}
+                    />
+
+                    {/* Main Interactive Fleet Grid */}
+                    <main className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 mx-5 mt-4 min-h-[580px]">
+                        <div className="lg:col-span-8 min-h-[440px]">
+                            <FleetSlamMap 
+                                robots={robots}
+                                activeBotId={activeBotId}
+                                setActiveBotId={setActiveBotId}
+                                mapData={mapData}
+                                obstacles={obstacles}
+                                waypoints={PRESET_WAYPOINTS}
+                                dispatchGoal={dispatchGoal}
+                                robotFollow={robotFollow}
+                                setRobotFollow={setRobotFollow}
+                                theme={theme}
+                                proximityAlert={proximityAlert}
+                                trafficConflict={trafficConflict}
+                            />
+                        </div>
+
+                        <div className="lg:col-span-4 flex flex-col gap-4">
+                            <div className="flex-1 min-h-[340px]">
+                                <FleetControlPanel 
+                                    activeRobot={activeRobot}
+                                    updateRobot={updateRobot}
+                                    sendManualCommand={sendManualCommand}
+                                    dispatchGoal={dispatchGoal}
+                                    cancelNavigation={cancelNavigation}
+                                    waypoints={PRESET_WAYPOINTS}
+                                />
+                            </div>
+
+                            <div className="h-56">
+                                <FleetMissionDispatcher 
+                                    missions={missions}
+                                    robots={robots}
+                                    waypoints={PRESET_WAYPOINTS}
+                                    recallAllToDock={recallAllToDock}
+                                    openTaskModal={() => setIsTaskModalOpen(true)}
+                                />
+                            </div>
+                        </div>
+                    </main>
+
+                    {/* Rosout Log Console */}
+                    <FleetLogTerminal logs={logs} robots={robots} />
+
+                    {/* Pick & Drop Task Modal (with Hungarian Algorithm) */}
+                    <PickDropTaskModal 
+                        isOpen={isTaskModalOpen}
+                        onClose={() => setIsTaskModalOpen(false)}
+                        waypoints={PRESET_WAYPOINTS}
+                        robots={robots}
+                        allocateAndDispatchTask={allocateAndDispatchTask}
+                    />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

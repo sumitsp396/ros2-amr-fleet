@@ -1,0 +1,21 @@
+Item,Component,Proposed specification,Quantity,Line amount (INR)
+1,DC Motor,Mega Torque DC Planetary Geared Encoder Servo Motor 250W 100RPM 18VDC 255Kgcm,2,9000
+2,DC Motor Controller,Rhino DC Servo Motor Driver 40V 20A W/T Step/Direction Input,2,8400
+3,ESP32 Development Board,ESP32-WROOM / ESP32 DevKit,1,420
+4,Jetson Orin Nano,NVIDIA Jetson Orin Nano,1,46499
+5,LIDAR Sensor,SLAMTEC RPLIDAR A1M8,1,9895
+6,Ultrasonic Sensor,HC-SR04,1,150
+7,IMU Sensor,"9-axis IMU, preferably BNO085/ICM-20948 class",1,2089
+8,Battery,Pro-Range A Grade INR 21700-P45B 22.2V 45000mAh 10C 6s10p 360A/450A Discharge Li-ion Drone Battery Pack for EFT Agriculture Drone,1,36000
+9,5V DC-DC Buck Converter,XL4016E1 DC-DC 12A 300W Step-Down 5-40V to 1.2-35V Adjustable Power Supply Module,1,350
+10,Mounting Bracket for Motor,Dc Motor Mounting Bracket For IG45/Mega 250W,2,400
+11,Bolts for Holding Motor,M4 x 8 mm SS Bolt Precision Stainless Steel 304 MOQ 25 Pcs,1 Pack,100
+12,Main Fuse,40A fuse,1,1500
+13,Auxiliary Fuses for Jetson,5A fuse,1,800
+14,Auxiliary Fuses for Motor,20A fuse,2,1300
+15,Main ON/OFF Switch,"Nilight 1-2-Both-Off Battery Switch, 12V-48V Disconnect Master Cutoff Switches for Marine Boat Car RV ATV UTV Vehicle, Waterproof Heavy Duty Isolator",1,2300
+16,Emergency Stop Button,2NC 22mm Emergency Stop Push Button Switch Red Mushroom Equipment e Stop Shut Off Switch AC 660V 10A HB2-BS544,1,3200
+17,Power Indicator,Green AC/DC24V 22.5mm AD16-22DS LED Power Pilot Signal Light Indicator,1,182
+18,Drive Wheels,"L-faster 6 Inch Scooter Wheel, 6x2, Air or Solid Tire, Metal Hub, 608 Bearings, 8mm Axle Hole, Trolley Cart Wheel",2,7100
+19,Caster Wheel(s),"2 Inch Heavy-Duty PU Rubber Furniture Castor Wheels, 360° Swivel Caster Wheels with 2 Brakes & 2 Without Brakes for Furniture, Trolleys & Beds 400 kg Load Capacity",4,600
+20,MCB,ABB MCB 40 Amp 2P Double Pole DP 10kA Breaking Capacity BC C Curve 400V DC SB202-C40DC Type,1,1409

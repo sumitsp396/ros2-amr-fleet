@@ -1,0 +1,129 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="wRVtuFJ8THUfybplhHf_">
+    <mxGraphModel dx="1700" dy="937" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" background="light-dark(#FFFFFF,#868686)" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-82" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;align=center;verticalAlign=top;spacingTop=6;" value="&lt;b&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;Web Dashboard (Frontend)&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;(Browser &amp;ndash; HTML/CSS/JavaScript/React)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="130" width="1200" x="180" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-83" parent="9z1xM90mEkiM2BbRk2n1-82" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;align=center;verticalAlign=middle;" value="&lt;b&gt;Fleet&#xa;Visualization&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;(Map &amp; Robots)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="140" x="20" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-84" parent="9z1xM90mEkiM2BbRk2n1-82" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;align=center;verticalAlign=middle;" value="&lt;b&gt;Task Management&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;(Add / Edit / Queue)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="140" x="180" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-85" parent="9z1xM90mEkiM2BbRk2n1-82" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;align=center;verticalAlign=middle;" value="&lt;b&gt;Fleet Status&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;(Monitoring)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="140" x="340" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-86" parent="9z1xM90mEkiM2BbRk2n1-82" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;align=center;verticalAlign=middle;" value="&lt;b&gt;Robot Control&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;(Manual / Auto)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="140" x="500" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-87" parent="9z1xM90mEkiM2BbRk2n1-82" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;align=center;verticalAlign=middle;" value="&lt;b&gt;System Logs&lt;br&gt;and Alerts&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="140" x="660" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-88" parent="9z1xM90mEkiM2BbRk2n1-82" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;align=center;verticalAlign=middle;" value="&lt;b&gt;Algorithm Selection&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;(e.g., A*, D*)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="160" x="820" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-89" parent="9z1xM90mEkiM2BbRk2n1-82" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;align=center;verticalAlign=middle;" value="&lt;b&gt;User&#xa;Authentication&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="180" x="1000" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-90" edge="1" parent="1" source="9z1xM90mEkiM2BbRk2n1-82" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#000000);" target="9z1xM90mEkiM2BbRk2n1-91" value="WebSocket / REST API&lt;br&gt;(JSON / rosbridge)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-91" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=light-dark(#000000,#000000);align=center;verticalAlign=top;spacingTop=6;" value="&lt;b&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;Fleet Controller (Backend)&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;(ROS 2 + Application Server on Central Computer)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="260" width="1200" x="180" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-92" parent="9z1xM90mEkiM2BbRk2n1-91" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Task Manager&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; Receive user tasks&lt;br&gt;&amp;bull; Maintain task queue&lt;br&gt;&amp;bull; Task scheduling&lt;br&gt;&amp;bull; Task status&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="180" x="20" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-93" parent="9z1xM90mEkiM2BbRk2n1-91" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Task Allocation&lt;br&gt;(Hungarian Algorithm)&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; Assign tasks to available AMR&amp;nbsp;s&lt;br&gt;&amp;bull; Based on distance, travel time, and availability&lt;br&gt;&amp;bull; Reallocate if required&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="190" x="210" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-94" parent="9z1xM90mEkiM2BbRk2n1-91" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Robot State Manager&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; Track robot poses&lt;br&gt;&amp;bull; Battery status&lt;br&gt;&amp;bull; Current task&lt;br&gt;&amp;bull; Path information&lt;br&gt;&amp;bull; Robot availability&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="180" x="410" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-95" parent="9z1xM90mEkiM2BbRk2n1-91" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Reservation &amp;amp;&lt;br&gt;Conflict Manager&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; Spatiotemporal reservation table&lt;br&gt;&amp;bull; Detect path conflicts&lt;br&gt;&amp;bull; Coordinate robot movements&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="180" x="600" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-96" parent="9z1xM90mEkiM2BbRk2n1-91" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Deadlock Detection&lt;br&gt;&amp;amp; Recovery&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; Detect long wait times&lt;br&gt;&amp;bull; Identify deadlocks&lt;br&gt;&amp;bull; Priority management&lt;br&gt;&amp;bull; Re-plan or reassign tasks&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="190" x="790" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-97" parent="9z1xM90mEkiM2BbRk2n1-91" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Fleet Monitor&lt;br&gt;&amp;amp; Communication&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; Publish goals to AMRs&lt;br&gt;&amp;bull; Receive robot feedback&lt;br&gt;&amp;bull; Handle failures&lt;br&gt;&amp;bull; System logging&lt;br&gt;&amp;bull; Emergency stop&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="190" x="990" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-98" edge="1" parent="1" source="9z1xM90mEkiM2BbRk2n1-91" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#000000);" target="9z1xM90mEkiM2BbRk2n1-99" value="ROS 2 Network&lt;br&gt;(Wi-Fi / Ethernet)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-99" parent="1" style="shape=ellipse;whiteSpace=wrap;html=1;fillColor=light-dark(#000000,#000000);strokeColor=light-dark(#000000,#000000);" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="775" y="1005" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-100" edge="1" parent="1" source="9z1xM90mEkiM2BbRk2n1-99" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=block;endFill=1;strokeColor=light-dark(#000000,#000000);" target="9z1xM90mEkiM2BbRk2n1-103" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="340" y="1010" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-101" edge="1" parent="1" source="9z1xM90mEkiM2BbRk2n1-99" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#000000);endArrow=block;endFill=1;fillColor=light-dark(#000000,#000000);" target="9z1xM90mEkiM2BbRk2n1-108" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-102" edge="1" parent="1" source="9z1xM90mEkiM2BbRk2n1-99" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=block;endFill=1;strokeColor=light-dark(#000000,#000000);" target="9z1xM90mEkiM2BbRk2n1-113" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1220" y="1010" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-103" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;dashed=1;dashPattern=4 4;align=center;verticalAlign=top;spacingTop=6;" value="&lt;b&gt;&lt;font style=&quot;font-size: 14px;&quot;&gt;AMR (Robot 1)&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;(Jetson Orin Nano + ROS 2)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="340" width="380" x="180" y="1050" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-104" parent="9z1xM90mEkiM2BbRk2n1-103" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Sensing Layer&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; RPLidar Node&lt;br&gt;&amp;bull; IMU Node&lt;br&gt;&amp;bull; Ultrasonic Sensor Node&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="170" x="15" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-105" parent="9z1xM90mEkiM2BbRk2n1-103" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Processing Layer&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; SLAM Toolbox&lt;br&gt;&amp;bull; Localization (AMCL/EKF)&lt;br&gt;&amp;bull; Nav2 Stack (A*)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="170" x="195" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-106" parent="9z1xM90mEkiM2BbRk2n1-103" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Control Layer&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; Velocity Command Publisher&lt;br&gt;&amp;bull; ESP32 Motor Control Node&lt;br&gt;&amp;bull; RMCS-2301 Servo Motor Driver&lt;br&gt;&amp;bull; RMCS-2016 DC Servo Motor&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="170" x="15" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-107" parent="9z1xM90mEkiM2BbRk2n1-103" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Visualization Layer&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; RViz&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="170" x="195" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-108" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;dashed=1;dashPattern=4 4;align=center;verticalAlign=top;spacingTop=6;" value="&lt;b&gt;&lt;font style=&quot;font-size: 14px;&quot;&gt;AMR (Robot 2)&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;(Jetson Orin Nano + ROS 2)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="340" width="380" x="590" y="1050" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-109" parent="9z1xM90mEkiM2BbRk2n1-108" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Sensing Layer&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; RPLidar Node&lt;br&gt;&amp;bull; IMU Node&lt;br&gt;&amp;bull; Ultrasonic Sensor Node&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="170" x="15" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-110" parent="9z1xM90mEkiM2BbRk2n1-108" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Processing Layer&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; SLAM Toolbox&lt;br&gt;&amp;bull; Localization (AMCL/EKF)&lt;br&gt;&amp;bull; Nav2 Stack (A*)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="170" x="195" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-111" parent="9z1xM90mEkiM2BbRk2n1-108" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Control Layer&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; Velocity Command Publisher&lt;br&gt;&amp;bull; ESP32 Motor Control Node&lt;br&gt;&amp;bull; RMCS-2301 Servo Motor Driver&lt;br&gt;&amp;bull; RMCS-2016 DC Servo Motor&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="170" x="15" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-112" parent="9z1xM90mEkiM2BbRk2n1-108" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Visualization Layer&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; RViz&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="170" x="195" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-113" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;dashed=1;dashPattern=4 4;align=center;verticalAlign=top;spacingTop=6;" value="&lt;b&gt;&lt;font style=&quot;font-size: 14px;&quot;&gt;AMR (Robot 3)&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;(Jetson Orin Nano + ROS 2)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="340" width="380" x="1000" y="1050" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-114" parent="9z1xM90mEkiM2BbRk2n1-113" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Sensing Layer&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; RPLidar Node&lt;br&gt;&amp;bull; IMU Node&lt;br&gt;&amp;bull; Ultrasonic Sensor Node&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="170" x="15" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-115" parent="9z1xM90mEkiM2BbRk2n1-113" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Processing Layer&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; SLAM Toolbox&lt;br&gt;&amp;bull; Localization (AMCL/EKF)&lt;br&gt;&amp;bull; Nav2 Stack (A*)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="170" x="195" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-116" parent="9z1xM90mEkiM2BbRk2n1-113" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Control Layer&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; Velocity Command Publisher&lt;br&gt;&amp;bull; ESP32 Motor Control Node&lt;br&gt;&amp;bull; RMCS-2301 Servo Motor Driver&lt;br&gt;&amp;bull; RMCS-2016 DC Servo Motor&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="170" x="15" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-117" parent="9z1xM90mEkiM2BbRk2n1-113" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;align=center;verticalAlign=top;spacingTop=5;" value="&lt;b&gt;Visualization Layer&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;bull; RViz&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="170" x="195" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="9z1xM90mEkiM2BbRk2n1-118" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;" value="&lt;i&gt;Figure : System Architecture of the Multi-AMR Fleet with Web-Based Dashboard and Backend Fleet Controller&lt;/i&gt;" vertex="1">
+          <mxGeometry height="30" width="800" x="380" y="1410" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
